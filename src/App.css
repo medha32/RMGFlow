@@ -1,0 +1,573 @@
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  background: #070a0f;
+  color: #d5d9e2;
+  font-family: "Courier New", monospace;
+}
+
+/* =========================
+   LEFT PANEL
+========================= */
+
+.operations-panel {
+  position: relative;
+  padding: 42px 5%;
+  border-right: 1px solid #202938;
+  overflow: hidden;
+
+  background-color: #080b10;
+
+  background-image:
+    radial-gradient(
+      rgba(255, 170, 0, 0.18) 1px,
+      transparent 1px
+    );
+
+  background-size: 22px 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #ffae00;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 5px;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  background: #ffae00;
+  border-radius: 50%;
+}
+
+.brand-subtitle {
+  margin-top: 10px;
+  color: #48617d;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.pipeline-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 42px;
+  margin-bottom: 30px;
+
+  color: #506983;
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  border-left: 1px solid #263446;
+  padding-left: 38px;
+}
+
+.pipeline-item {
+  position: relative;
+
+  min-height: 72px;
+  padding: 14px;
+
+  border: 1px solid #1c2a3b;
+  background: rgba(12, 17, 24, 0.8);
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.status-dot {
+
+  display: inline-block;
+  animation: statusBlink 1.5s ease-in-out infinite;
+  position: absolute;
+  left: -42px;
+  top: 50%;
+
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+/* Blinking / glowing effect */
+@keyframes statusBlink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 4px currentColor;
+  }
+
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+    box-shadow: 0 0 2px currentColor;
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 8px currentColor;
+  }
+}
+.green {
+  background: #18d978;
+  box-shadow: 0 0 8px #18d978;
+}
+
+.orange {
+  background: #ffad00;
+  box-shadow: 0 0 8px #ffad00;
+}
+
+.red {
+  background: #ff5964;
+  box-shadow: 0 0 8px #ff5964;
+}
+
+.blue {
+  background: #4d9aff;
+  box-shadow: 0 0 8px #4d9aff;
+}
+
+.gray {
+  background: #8292a8;
+}
+
+.item-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-header strong {
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.tag {
+  border: 1px solid #26374a;
+  padding: 4px 7px;
+  color: #526d89;
+  font-size: 10px;
+}
+
+.item-description {
+  display: block;
+  margin-top: 7px;
+  color: #4c6580;
+  font-size: 12px;
+}
+
+.item-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+
+  color: #77879c;
+  font-size: 11px;
+}
+
+.green-text {
+  color: #13d574;
+}
+
+.orange-text {
+  color: #ffab00;
+}
+
+.red-text {
+  color: #ff5964;
+}
+
+.blue-text {
+  color: #4c9cff;
+}
+
+.gray-text {
+  color: #8a9ab0;
+}
+
+.system-status {
+  margin-top: 28px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.system-status div {
+  border: 1px solid #1d2a3a;
+  padding: 10px;
+
+  display: flex;
+  justify-content: space-between;
+
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.system-status span {
+  color: #526b84;
+}
+
+.version {
+  margin-top: 28px;
+
+  color: #26394d;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+
+/* =========================
+   RIGHT PANEL
+========================= */
+
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #070a0f;
+}
+
+.login-container {
+  width: min(480px, 80%);
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-bottom: 58px;
+}
+
+.logo-box {
+  width: 43px;
+  height: 43px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffad00;
+  color: #080b10;
+
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.login-logo h1 {
+  margin: 0;
+
+  font-size: 22px;
+  letter-spacing: 5px;
+  color: #e7ebf2;
+}
+
+.login-logo span {
+  display: block;
+  margin-top: 4px;
+
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: #425d78;
+}
+
+.welcome {
+  margin-bottom: 38px;
+}
+
+.welcome h2 {
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+  font-size: 28px;
+  color: #f1f3f7;
+}
+
+.welcome p {
+  margin-top: 10px;
+
+  color: #526e8e;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+form > label {
+  margin-bottom: 10px;
+
+  color: #53718f;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* =========================
+   LOGIN INPUTS
+========================= */
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  height: 54px;
+
+  margin: 0 0 25px 0;
+  padding: 0 15px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #263548;
+  border-radius: 0;
+
+  outline: none;
+
+  background: #0b1018;
+  color: #dce3ed;
+
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  line-height: 54px;
+
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+  border-color: #536b86;
+}
+
+input[type="text"]::placeholder,
+input[type="email"]::placeholder,
+input[type="password"]::placeholder {
+  color: #536b83;
+}
+
+input:focus {
+  border-color: #536b86;
+}
+
+input::placeholder {
+  color: #536b83;
+}
+
+.password-input {
+  position: relative;
+}
+
+.password-input input {
+  padding-right: 50px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0;
+  top: 0;
+
+  width: 50px;
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  background: transparent;
+
+  color: #4d6782;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: #ffad00;
+}
+
+.password-toggle:focus {
+  outline: none;
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 25px;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #52708e;
+  font-size: 13px;
+}
+
+.remember input {
+  width: 18px;
+  height: 18px;
+
+  accent-color: #ffad00;
+}
+
+.forgot {
+  border: none;
+  background: transparent;
+
+  color: #ffad00;
+  font-family: "Courier New", monospace;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.sign-in {
+  height: 50px;
+
+  border: none;
+
+  background: #30394b;
+  color: #60748d;
+
+  font-family: "Courier New", monospace;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 3px;
+
+  cursor: pointer;
+}
+
+.sign-in:hover {
+  background: #ffad00;
+  color: #080b10;
+}
+
+.demo {
+  margin-top: 30px;
+
+  color: #48637f;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.demo span {
+  margin-right: 8px;
+  color: #6e86a1;
+}
+
+.security {
+  margin-top: 30px;
+  padding-top: 28px;
+
+  border-top: 1px solid #202b39;
+
+  color: #42607d;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .operations-panel {
+    display: none;
+  }
+
+  .login-panel {
+    min-height: 100vh;
+  }
+
+  .login-container {
+    width: min(480px, 88%);
+  }
+}
+
+@media (max-width: 500px) {
+
+  .login-container {
+    width: 90%;
+  }
+
+  .login-logo {
+    margin-bottom: 40px;
+  }
+
+  .welcome h2 {
+    font-size: 24px;
+  }
+
+  .welcome p {
+    font-size: 14px;
+  }
+}
+.login-error {
+  margin-bottom: 15px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 89, 100, 0.35);
+  background: rgba(255, 89, 100, 0.06);
+  color: #ff5964;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+.register-option {
+  margin-top: 22px;
+  text-align: center;
+
+  color: #526e8e;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.register-option button {
+  margin-left: 8px;
+
+  border: none;
+  background: transparent;
+
+  color: #ffad00;
+
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+}
+
+.register-option button:hover {
+  text-decoration: underline;
+}
