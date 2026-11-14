@@ -1,7 +1,45 @@
+
+/* RMGFLOW GLOBAL STYLES */
+
+:root {
+  font-family: "Courier New", monospace;
+  color: #d5d9e2;
+  background: #070a0f;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
   margin: 0;
+  padding: 0;
   min-width: 320px;
+  min-height: 100%;
+}
+
+body {
   min-height: 100vh;
+  background: #070a0f;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
 }
