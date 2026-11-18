@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  --rmg-account-panel: #101c2e;
+  --rmg-account-panel-raised: #17263b;
+  --rmg-account-border: rgba(148, 163, 184, .22);
+  --rmg-account-text: #e8eef7;
+  --rmg-account-muted: #9aabc0;
+  --rmg-account-accent: #5aa7ef;
+  --rmg-account-danger: #f07878;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --rmg-account-panel: #ffffff;
+  --rmg-account-panel-raised: #f3f6fa;
+  --rmg-account-border: #dce3ec;
+  --rmg-account-text: #172334;
+  --rmg-account-muted: #65758a;
+  --rmg-account-accent: #176fc1;
+  --rmg-account-danger: #c53b43;
+}
+
+.rmg-account-widget {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rmg-account-email {
+  max-width: 240px;
+  overflow: hidden;
+  color: var(--rmg-account-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.rmg-account-anchor { position: relative; display: inline-flex; align-items: center; }
+
+.rmg-account-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--rmg-account-border);
+  border-radius: 50%;
+  background: var(--rmg-account-panel-raised);
+  color: var(--rmg-account-text);
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.rmg-account-trigger:hover { border-color: var(--rmg-account-accent); transform: translateY(-1px); }
+.rmg-account-trigger > img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.rmg-account-trigger-chevron { position: absolute; right: -8px; bottom: -2px; width: 14px; height: 14px; padding: 1px; border: 1px solid var(--rmg-account-border); border-radius: 50%; background: var(--rmg-account-panel); color: var(--rmg-account-text); }
+
+.rmg-account-popover {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(300px, calc(100vw - 28px));
+  padding: 8px;
+  border: 1px solid var(--rmg-account-border);
+  border-radius: 14px;
+  background: var(--rmg-account-panel);
+  color: var(--rmg-account-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+  animation: rmg-menu-in .16s ease-out;
+}
+
+.rmg-account-summary { display: grid; gap: 4px; padding: 11px 12px 13px; border-bottom: 1px solid var(--rmg-account-border); margin-bottom: 6px; }
+.rmg-account-summary strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.rmg-account-summary span { color: var(--rmg-account-accent); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+.rmg-account-summary small { overflow: hidden; color: var(--rmg-account-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.rmg-account-menu-action { display: flex; width: 100%; align-items: center; gap: 11px; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--rmg-account-text); text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.rmg-account-menu-action:hover { background: var(--rmg-account-panel-raised); }
+.rmg-account-menu-action > svg { flex: 0 0 auto; color: var(--rmg-account-muted); }
+.rmg-account-menu-action > span:nth-child(2) { flex: 1; }
+.rmg-account-menu-action.is-danger, .rmg-account-menu-action.is-danger > svg { color: var(--rmg-account-danger); }
+.rmg-account-divider { height: 1px; margin: 6px 4px; background: var(--rmg-account-border); }
+.rmg-theme-switch { display: inline-flex; width: 31px; height: 18px; align-items: center; padding: 2px; border-radius: 20px; background: #43546a; transition: background .18s ease; }
+.rmg-theme-switch i { width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
+.rmg-theme-switch.is-light { background: #2f8ad6; }
+.rmg-theme-switch.is-light i { transform: translateX(13px); }
+
+.rmg-settings-overlay { position: fixed; z-index: 2000; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4, 11, 22, .68); backdrop-filter: blur(5px); }
+.rmg-settings-dialog { display: flex; width: min(680px, 100%); max-height: min(88vh, 900px); flex-direction: column; overflow: hidden; border: 1px solid var(--rmg-account-border); border-radius: 18px; background: var(--rmg-account-panel); color: var(--rmg-account-text); box-shadow: 0 28px 90px rgba(0, 0, 0, .35); }
+.rmg-settings-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 18px; border-bottom: 1px solid var(--rmg-account-border); }
+.rmg-settings-eyebrow { color: var(--rmg-account-accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.rmg-settings-header h2 { margin: 5px 0 3px; color: var(--rmg-account-text); font-size: 23px; }
+.rmg-settings-header p { margin: 0; color: var(--rmg-account-muted); font-size: 12px; }
+.rmg-settings-close { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--rmg-account-border); border-radius: 9px; background: transparent; color: var(--rmg-account-text); cursor: pointer; }
+.rmg-settings-close:hover { background: var(--rmg-account-panel-raised); }
+.rmg-settings-body { overflow: auto; padding: 0 24px; }
+.rmg-settings-loading { padding: 36px 24px; color: var(--rmg-account-muted); text-align: center; }
+.rmg-settings-section { padding: 20px 0; border-bottom: 1px solid var(--rmg-account-border); }
+.rmg-settings-section-heading h3 { margin: 0 0 4px; color: var(--rmg-account-text); font-size: 15px; }
+.rmg-settings-section-heading p { margin: 0 0 15px; color: var(--rmg-account-muted); font-size: 12px; line-height: 1.5; }
+.rmg-settings-form { display: grid; gap: 13px; }
+.rmg-avatar-editor { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.rmg-avatar-preview { display: grid; width: 68px; height: 68px; flex: 0 0 68px; place-items: center; overflow: hidden; border: 1px solid var(--rmg-account-border); border-radius: 50%; background: var(--rmg-account-panel-raised); color: var(--rmg-account-muted); }
+.rmg-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.rmg-avatar-upload-copy { display: grid; justify-items: start; gap: 4px; }
+.rmg-avatar-upload-copy strong { font-size: 13px; }
+.rmg-avatar-upload-copy > span { color: var(--rmg-account-muted); font-size: 11px; }
+.rmg-settings-field { display: grid; gap: 6px; color: var(--rmg-account-muted); font-size: 11px; font-weight: 700; }
+.rmg-settings-input-wrap { display: flex; min-height: 42px; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--rmg-account-border); border-radius: 9px; background: var(--rmg-account-panel-raised); color: var(--rmg-account-muted); }
+.rmg-settings-input-wrap:focus-within { border-color: var(--rmg-account-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rmg-account-accent) 15%, transparent); }
+.rmg-settings-input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--rmg-account-text); font: inherit; font-size: 13px; }
+.rmg-settings-input-wrap input::placeholder { color: var(--rmg-account-muted); opacity: .75; }
+.rmg-settings-input-wrap.is-readonly { opacity: .75; }
+.rmg-primary-button, .rmg-secondary-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; justify-self: start; padding: 0 14px; border: 1px solid var(--rmg-account-border); border-radius: 9px; background: var(--rmg-account-panel-raised); color: var(--rmg-account-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rmg-primary-button { border-color: var(--rmg-account-accent); background: var(--rmg-account-accent); color: #fff; }
+.rmg-primary-button:disabled, .rmg-secondary-button:disabled { cursor: wait; opacity: .6; }
+.rmg-secondary-button:hover:not(:disabled) { border-color: var(--rmg-account-accent); }
+.rmg-settings-message { display: flex; align-items: flex-start; gap: 8px; margin: 15px 0 0; padding: 11px 12px; border: 1px solid var(--rmg-account-border); border-radius: 9px; font-size: 12px; line-height: 1.5; }
+.rmg-settings-message.is-error { border-color: rgba(240, 120, 120, .4); color: var(--rmg-account-danger); }
+.rmg-settings-message.is-success { border-color: rgba(58, 174, 124, .35); color: #34a879; }
+.rmg-settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-top: 1px solid var(--rmg-account-border); }
+.rmg-settings-footer > span { overflow: hidden; color: var(--rmg-account-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
+@keyframes rmg-menu-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 620px) {
+  .rmg-account-email { display: none; }
+  .rmg-settings-overlay { padding: 10px; }
+  .rmg-settings-dialog { max-height: 94vh; border-radius: 14px; }
+  .rmg-settings-header { padding: 17px 17px 14px; }
+  .rmg-settings-body { padding: 0 17px; }
+  .rmg-settings-footer { padding: 12px 17px; }
+}
