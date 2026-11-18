@@ -26,6 +26,7 @@ import { supabase } from "./lib/supabase";
 import Dashboard from "./pages/Dashboard";
 import MerchandiserDashboard from "./pages/MerchandiserDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import SupervisorDashboard from "./pages/SupervisorDashboard";
 import "./App.css";
 
 /**
@@ -579,6 +580,17 @@ function App() {
         <MerchandiserDashboard
           userEmail={session.user.email ?? email}
           userName={profile.full_name ?? undefined}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "supervisor") {
+      return (
+        <SupervisorDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
           onLogout={() => void handleLogout()}
         />
       );

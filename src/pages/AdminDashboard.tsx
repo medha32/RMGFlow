@@ -209,6 +209,7 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null);
   const [dbErrors, setDbErrors] = useState<string[]>([]);
   const [pageError, setPageError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -372,6 +373,21 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
     }
   };
 
+  const handleConfirmOrder = async (order: PurchaseOrder) => {
+    if (order.status !== "submitted") return;
+    setConfirmingOrderId(order.id);
+    setPageError("");
+    setSuccessMessage("");
+    const { error } = await supabase.rpc("confirm_purchase_order", { order_id: order.id });
+    setConfirmingOrderId(null);
+    if (error) {
+      setPageError(`Could not confirm ${order.po_number}: ${error.message}`);
+    } else {
+      setSuccessMessage(`${order.po_number} was confirmed and is now available to the Production team.`);
+      await loadData(true);
+    }
+  };
+
   const handleToggleActive = async (profile: ProfileRow) => {
     if (profile.id === userId) {
       setPageError("You cannot deactivate the Admin account currently in use.");
@@ -458,7 +474,7 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
 
   const currentName = userName?.trim() || userEmail.split("@")[0] || "Administrator";
 
-    const pageHeading = (
+ const pageHeading = (
   <div className="ad-page-heading">
     <div className="ad-heading-main">
 
@@ -512,8 +528,6 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
     </div>
   </div>
 );
-
-
   const renderOverview = () => (
     <>
       <div className="ad-metric-grid">
@@ -611,9 +625,9 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
     <section className="ad-panel">
       <PanelHeading title="All purchase orders" subtitle="Monitor order quantity, buyer, ex-factory date and current lifecycle status." />
       <div className="ad-table-tools"><div className="ad-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search PO, buyer or status" /></div><span>{filteredOrders.length} orders</span></div>
-      <div className="ad-table-wrap"><table className="ad-table"><thead><tr><th>PO number</th><th>Buyer</th><th>Quantity</th><th>Ex-factory</th><th>Status</th><th>Created</th></tr></thead><tbody>
-        {filteredOrders.map((order) => <tr key={order.id}><td className="ad-strong">{order.po_number}</td><td>{buyerById.get(order.buyer_id)?.name ?? "—"}</td><td>{Number(order.quantity).toLocaleString()} pcs</td><td>{formatDate(order.ex_factory_date)}</td><td><StatusBadge value={order.status} /></td><td>{formatDate(order.created_at)}</td></tr>)}
-        {filteredOrders.length === 0 && <tr><td colSpan={6}><EmptyState icon={<Package size={22} />} title="No purchase orders" detail="Submitted buyer orders will appear here." /></td></tr>}
+      <div className="ad-table-wrap"><table className="ad-table"><thead><tr><th>PO number</th><th>Buyer</th><th>Quantity</th><th>Ex-factory</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>
+        {filteredOrders.map((order) => <tr key={order.id}><td className="ad-strong">{order.po_number}</td><td>{buyerById.get(order.buyer_id)?.name ?? "—"}</td><td>{Number(order.quantity).toLocaleString()} pcs</td><td>{formatDate(order.ex_factory_date)}</td><td><StatusBadge value={order.status} /></td><td>{formatDate(order.created_at)}</td><td>{order.status === "submitted" ? <button className="ad-small-button ad-small-button--approve" type="button" onClick={() => void handleConfirmOrder(order)} disabled={confirmingOrderId === order.id}><Check size={14} /> {confirmingOrderId === order.id ? "Confirming..." : "Confirm PO"}</button> : order.status === "confirmed" ? <span className="ad-muted">Ready for production</span> : <span className="ad-muted">—</span>}</td></tr>)}
+        {filteredOrders.length === 0 && <tr><td colSpan={7}><EmptyState icon={<Package size={22} />} title="No purchase orders" detail="Submitted buyer orders will appear here." /></td></tr>}
       </tbody></table></div>
     </section>
   );
@@ -682,13 +696,23 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
           <span>{userEmail}</span>
           <div className="ad-nav-group">
             <button className="ad-avatar" type="button" aria-label="Open account menu" onClick={() => setOpenMenu(openMenu === "profile" ? null : "profile")}><UserRound size={18} /></button>
-            {openMenu === "profile" && <div className="ad-dropdown ad-profile-dropdown"><div className="ad-profile-summary"><strong>{currentName}</strong><span>Administrator</span><small>{userEmail}</small></div><button type="button" onClick={onLogout}><LogOut size={14} /> Sign out</button></div>}
+            {openMenu === "profile" && <div className="ad-dropdown ad-profile-dropdown"><div className="ad-profile-summary"><strong>{currentName}</strong><span>Administrator</span><small>{userEmail}</small></div><button
+  type="button"
+  onClick={() => {
+    setOpenMenu(null);
+    setMobileMenuOpen(false);
+    onLogout();
+  }}
+>
+  <LogOut size={14} />
+  Sign out
+</button></div>}
           </div>
         </div>
       </header>
 
       <main className="ad-main">
-        <div className="ad-content-topline"><span>{PAGE_META[activePage].title}</span><span className="ad-live"><i /> LIVE WORKSPACE</span></div>
+        <div className="ad-content-topline"><span>RMGFlow <b>/</b> Administrator <b>/</b> {PAGE_META[activePage].title}</span><span className="ad-live"><i /> LIVE WORKSPACE</span></div>
         {pageHeading}
         {pageError && <div className="ad-alert ad-alert--error"><AlertCircle size={16} /><span>{pageError}</span><button type="button" onClick={() => setPageError("")}><X size={14} /></button></div>}
         {successMessage && <div className="ad-alert ad-alert--success"><CheckCircle2 size={16} /><span>{successMessage}</span><button type="button" onClick={() => setSuccessMessage("")}><X size={14} /></button></div>}
