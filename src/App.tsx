@@ -935,14 +935,16 @@ function App() {
               </button>
             </div>
 
-            {!isRegistering && import.meta.env.DEV && (
+            {!isRegistering && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true") && (
               <section className="demo-login-panel" aria-label="Demo account quick login">
                 <div className="demo-login-heading">
                   <span className="demo-login-icon"><Users size={18} /></span>
                   <div className="demo-login-title">
                     <div className="demo-login-title-row">
-                      <strong>DEMO ACCOUNT QUICK LOGIN</strong>
-                      <span className="demo-dev-tag">LOCAL DEV</span>
+                      <strong>QUICK LOGIN</strong>
+                      <span className="demo-dev-tag">
+                          {import.meta.env.DEV ? "LOCAL" : "PUBLIC"}
+                              </span>
                     </div>
                     <span>Choose a seeded role and account to fill the sign-in fields.</span>
                   </div>
@@ -988,7 +990,7 @@ function App() {
 
                 <div className="demo-security-note">
                   <ShieldCheck size={14} />
-                  <span>Development only. Seed standard demo users with <code>npm run seed:demo</code>; create the separate Customs Authority demo user with <code>npm run seed:customs-authority</code>. This helper is hidden from production builds.</span>
+                  
                 </div>
               </section>
             )}
