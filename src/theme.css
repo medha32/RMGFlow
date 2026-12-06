@@ -1375,3 +1375,28 @@ textarea {
     justify-content: center;
   }
 }
+
+/* Supervisor overview: maintain readable text and themed quality cards.
+   The page-level stylesheet uses fixed light colors for these elements;
+   these token-based overrides keep them legible in both themes. */
+.sv-app .sv-line-toolbar > div > strong {
+  color: var(--rmg-text-strong) !important;
+}
+
+.sv-app .sv-quality-mini > div {
+  background: var(--rmg-surface-raised) !important;
+  border-color: var(--rmg-border) !important;
+  color: var(--rmg-text) !important;
+}
+
+.sv-app .sv-quality-mini > div > span {
+  color: var(--rmg-muted) !important;
+}
+
+.sv-app .sv-quality-mini > div > strong {
+  color: var(--rmg-text-strong) !important;
+}
+
+.sv-app .sv-quality-mini > div > small {
+  color: var(--rmg-muted) !important;
+}
