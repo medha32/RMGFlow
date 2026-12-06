@@ -228,24 +228,84 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   };
 
   const openPlan = (order?: Order) => {
-    setPlanForm({ po_id: order?.id ?? "", line_id: lines[0]?.id ?? "", planned_quantity: order ? String(order.quantity) : "", planned_start_date: today, planned_end_date: order?.ex_factory_date ?? "", priority: "normal", notes: "" });
-    setShowPlanForm(true); setError(""); setMessage("");
+    // The order-list action lives on a different tab. Switch to Line allocation
+    // before opening the form so the click always has a visible result.
+    setTab("line-planning");
+    setPlanForm({
+      po_id: order?.id ?? "",
+      line_id: lines[0]?.id ?? "",
+      planned_quantity: order ? String(order.quantity) : "",
+      planned_start_date: today,
+      planned_end_date: order?.ex_factory_date ?? "",
+      priority: "normal",
+      notes: "",
+    });
+    setShowPlanForm(true);
+    setMessage("");
+    setError(lines.length ? "" : "No active production lines are available. Activate a line before creating a production plan.");
   };
 
   const handleSavePlan = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setError(""); setMessage("");
+    event.preventDefault();
+    if (savingPlan) return;
+    setError("");
+    setMessage("");
+
     const order = orderMap.get(planForm.po_id);
     const quantity = Number(planForm.planned_quantity);
-    if (!order || !planForm.line_id) { setError("Select a confirmed purchase order and a production line."); return; }
-    if (!["confirmed", "in_production"].includes(order.status)) { setError("Only confirmed or in-production orders can be allocated to a line."); return; }
-    if (!Number.isInteger(quantity) || quantity <= 0 || quantity > number(order.quantity)) { setError(`Enter a whole-number quantity between 1 and ${number(order.quantity).toLocaleString()}.`); return; }
-    if (!planForm.planned_start_date || !planForm.planned_end_date || planForm.planned_end_date < planForm.planned_start_date) { setError("Choose valid planned start and finish dates."); return; }
+    if (!order || !planForm.line_id) {
+      setError("Select a confirmed purchase order and an active production line.");
+      return;
+    }
+    if (!lines.some((line) => line.id === planForm.line_id)) {
+      setError("The selected production line is no longer active. Refresh the page and select an active line.");
+      return;
+    }
+    if (!["confirmed", "in_production"].includes(order.status)) {
+      setError("Only confirmed or in-production orders can be allocated to a line. Confirm the purchase order first.");
+      return;
+    }
+    if (!Number.isInteger(quantity) || quantity <= 0 || quantity > number(order.quantity)) {
+      setError(`Enter a whole-number quantity between 1 and ${number(order.quantity).toLocaleString()}.`);
+      return;
+    }
+    if (!planForm.planned_start_date || !planForm.planned_end_date || planForm.planned_end_date < planForm.planned_start_date) {
+      setError("Choose valid planned start and finish dates. The finish date cannot be earlier than the start date.");
+      return;
+    }
+
     setSavingPlan(true);
-    const payload = { po_id: planForm.po_id, line_id: planForm.line_id, planned_quantity: quantity, planned_start_date: planForm.planned_start_date, planned_end_date: planForm.planned_end_date, priority: planForm.priority, plan_status: "planned", notes: planForm.notes.trim() || null, created_by: userId, updated_at: new Date().toISOString() };
-    const { error: saveError } = await supabase.from("production_line_plans").upsert(payload, { onConflict: "po_id,line_id" });
-    setSavingPlan(false);
-    if (saveError) { setError(`Could not save the line plan: ${saveError.message}. Run the Production Manager setup SQL and confirm your account is approved.`); return; }
-    setShowPlanForm(false); setMessage(`Production plan saved for ${order.po_number}.`); await loadData(true);
+    const payload = {
+      po_id: planForm.po_id,
+      line_id: planForm.line_id,
+      planned_quantity: quantity,
+      planned_start_date: planForm.planned_start_date,
+      planned_end_date: planForm.planned_end_date,
+      priority: planForm.priority,
+      plan_status: "planned",
+      notes: planForm.notes.trim() || null,
+      created_by: userId,
+      updated_at: new Date().toISOString(),
+    };
+
+    try {
+      const { error: saveError } = await supabase
+        .from("production_line_plans")
+        .upsert(payload, { onConflict: "po_id,line_id" });
+
+      if (saveError) {
+        throw new Error(saveError.message);
+      }
+
+      setShowPlanForm(false);
+      setMessage(`Production plan saved for ${order.po_number}.`);
+      await loadData(true);
+    } catch (saveError) {
+      const detail = saveError instanceof Error ? saveError.message : "Unknown database error";
+      setError(`Could not save the line plan: ${detail}. Check that the Production Manager setup SQL has been applied and your account has permission to manage production plans.`);
+    } finally {
+      setSavingPlan(false);
+    }
   };
 
   const updatePlanStatus = async (plan: Plan, nextStatus: string) => {
@@ -289,7 +349,16 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   const renderOrders = () => (
     <section className="pm-panel">
       <div className="pm-panel-heading"><div><h2>Purchase order planning</h2><p>Review submitted orders, check style and operation setup, and prepare confirmed orders for production.</p></div><button className="pm-refresh" type="button" onClick={() => void loadData(true)} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "pm-spin" : ""} /> Refresh</button></div>
-      <div className="pm-toolbar"><div className="pm-search"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search PO, buyer or style" /></div><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="all">All statuses</option>{["submitted", "confirmed", "in_production", "ready_for_shipment", "delivered", "cancelled"].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select></div>
+      <div className="pm-toolbar" role="search">
+        <label className="pm-search">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search PO, buyer or style" aria-label="Search purchase orders, buyers or styles" />
+        </label>
+        <select aria-label="Filter purchase orders by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <option value="all">All statuses</option>
+          {["submitted", "confirmed", "in_production", "ready_for_shipment", "delivered", "cancelled"].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+        </select>
+      </div>
       <div className="pm-table-wrap"><table className="pm-table"><thead><tr><th>PO / Buyer</th><th>Style & operations</th><th>Quantity</th><th>Ex-factory</th><th>Status</th><th>Action</th></tr></thead><tbody>
         {filteredOrders.map((order) => { const poStyles = styleByPo.get(order.id) ?? []; const opCount = operations.filter((op) => poStyles.some((style) => style.id === op.style_id)).length; return <tr key={order.id}><td><strong>{order.po_number}</strong><small>{buyerMap.get(order.buyer_id) ?? "Buyer unavailable"}</small></td><td>{poStyles.map((style) => <span className="pm-style-chip" key={style.id}>{style.style_no} · SMV {number(style.smv).toFixed(2)}</span>)}<small>{opCount} active operations</small></td><td>{number(order.quantity).toLocaleString()} pcs</td><td>{dateLabel(order.ex_factory_date)}</td><td><Status value={order.status} /></td><td>{order.status === "submitted" ? <button className="pm-small-button" type="button" disabled={confirmingId === order.id} onClick={() => void handleConfirmOrder(order)}>{confirmingId === order.id ? "Confirming…" : "Confirm PO"}</button> : ["confirmed", "in_production"].includes(order.status) ? <button className="pm-small-button" type="button" onClick={() => openPlan(order)}>Allocate line</button> : <span className="pm-muted">—</span>}</td></tr>; })}
         {!filteredOrders.length && <tr><td colSpan={6}><Empty title="No matching orders" detail="Change the status filter or search term." /></td></tr>}
