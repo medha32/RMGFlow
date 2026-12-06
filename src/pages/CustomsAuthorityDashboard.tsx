@@ -53,11 +53,11 @@ type AuthorityForm = {
   authority_decision_date: string; authority_notes: string;
 };
 
-const TABS: Array<{ id: TabKey; label: string; icon: typeof Landmark; emoji: string }> = [
-  { id: "overview", label: "Overview", icon: Landmark, emoji: "📊" },
-  { id: "review-queue", label: "Review queue", icon: ClipboardCheck, emoji: "🛃" },
-  { id: "all-cases", label: "All cases", icon: FileSearch, emoji: "📁" },
-  { id: "history", label: "Decision history", icon: History, emoji: "🕘" },
+const TABS: Array<{ id: TabKey; label: string; icon: typeof Landmark}> = [
+  { id: "overview", label: "Overview", icon: Landmark},
+  { id: "review-queue", label: "Review queue", icon: ClipboardCheck},
+  { id: "all-cases", label: "All cases", icon: FileSearch},
+  { id: "history", label: "Decision history", icon: History},
 ];
 const DOC_LABELS: Record<string, string> = {
   export_lc: "Export LC / Sales Contract", back_to_back_lc: "Back-to-back LC",
@@ -326,7 +326,7 @@ export default function CustomsAuthorityDashboard({ userId, userEmail, userName,
       <header className="ff-topbar">
         <div className="ff-brand"><div className="ff-brand-icon"><Factory size={20} /></div><div><strong>RMGFLOW</strong><span>CUSTOMS AUTHORITY</span></div></div>
         <nav className="ff-nav" aria-label="Customs Authority navigation">
-          {TABS.map(({ id, label, icon: Icon, emoji }) => <button key={id} type="button" className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setPageError(""); setSuccess(""); }}><Icon size={15} /><span className="rmg-nav-emoji">{emoji}</span>{label}</button>)}
+          {TABS.map(({ id, label, icon: Icon}) => <button key={id} type="button" className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setPageError(""); setSuccess(""); }}><Icon size={15} /><span className="rmg-nav-emoji"></span>{label}</button>)}
         </nav>
         <div className="ff-account"><AccountMenu userId={userId} userEmail={userEmail} userName={userName?.trim() || userEmail.split("@")[0]} userRole="customs_authority" onLogout={onLogout} className="ff-account-menu" emailClassName="ff-account-email" buttonClassName="ff-avatar" /></div>
       </header>
