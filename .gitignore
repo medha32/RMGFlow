@@ -36,11 +36,6 @@ __pycache__/
 # Environment variables and secrets
 .env.*
 !.env.example
-# Local demo datasets
-/data/
-
-# Local ML model artifacts
-/ml_artifacts/
-
-# Local CSS diagnostic
-/check-css.mjs
+# Keep demo login credentials local
+/data/demo_accounts.csv
+/data/demo_accounts.json

@@ -1,0 +1,21 @@
+supervisor_id,full_name,email,line_code,employee_code,synthetic_record
+SUP001,Farzana Roy,farzana.roy001@example.com,LINE-01,SUP-001,True
+SUP002,Fahim Uddin,fahim.uddin002@example.com,LINE-02,SUP-002,True
+SUP003,Tania Begum,tania.begum003@example.com,LINE-03,SUP-003,True
+SUP004,Imran Karim,imran.karim004@example.com,LINE-04,SUP-004,True
+SUP005,Nafis Haque,nafis.haque005@example.com,LINE-01,SUP-005,True
+SUP006,Hasan Hossain,hasan.hossain006@example.com,LINE-02,SUP-006,True
+SUP007,Riad Mia,riad.mia007@example.com,LINE-03,SUP-007,True
+SUP008,Sajid Rashid,sajid.rashid008@example.com,LINE-04,SUP-008,True
+SUP009,Riad Khan,riad.khan009@example.com,LINE-01,SUP-009,True
+SUP010,Nayeem Kabir,nayeem.kabir010@example.com,LINE-02,SUP-010,True
+SUP011,Maliha Mahmud,maliha.mahmud011@example.com,LINE-03,SUP-011,True
+SUP012,Sohan Uddin,sohan.uddin012@example.com,LINE-04,SUP-012,True
+SUP013,Anika Begum,anika.begum013@example.com,LINE-01,SUP-013,True
+SUP014,Samira Ahmed,samira.ahmed014@example.com,LINE-02,SUP-014,True
+SUP015,Sajid Kabir,sajid.kabir015@example.com,LINE-03,SUP-015,True
+SUP016,Adnan Haque,adnan.haque016@example.com,LINE-04,SUP-016,True
+SUP017,Sadia Bhuiyan,sadia.bhuiyan017@example.com,LINE-01,SUP-017,True
+SUP018,Sohan Uddin,sohan.uddin018@example.com,LINE-02,SUP-018,True
+SUP019,Tasmia Sarker,tasmia.sarker019@example.com,LINE-03,SUP-019,True
+SUP020,Shuvo Haque,shuvo.haque020@example.com,LINE-04,SUP-020,True

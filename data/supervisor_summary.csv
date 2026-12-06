@@ -1,0 +1,21 @@
+supervisor_id,supervisor_name,supervisor_email,line_code,tasks_assigned,tasks_completed,tasks_on_time,on_time_rate,avg_completion_delay_hours,avg_quality_acceptance_rate,avg_target_achievement_rate,performance_band_demo_only,synthetic_record
+SUP001,Farzana Roy,farzana.roy001@example.com,LINE-01,60,59,48,0.8136,2.12,0.944,0.9547,Strong,True
+SUP002,Fahim Uddin,fahim.uddin002@example.com,LINE-02,60,60,48,0.8,2.0,0.9531,0.973,Strong,True
+SUP003,Tania Begum,tania.begum003@example.com,LINE-03,60,59,45,0.7627,2.8,0.9351,0.9484,Steady,True
+SUP004,Imran Karim,imran.karim004@example.com,LINE-04,60,60,38,0.6333,3.74,0.9516,0.9905,Needs coaching,True
+SUP005,Nafis Haque,nafis.haque005@example.com,LINE-01,60,60,47,0.7833,2.6,0.9293,0.9335,Steady,True
+SUP006,Hasan Hossain,hasan.hossain006@example.com,LINE-02,60,59,31,0.5254,4.95,0.8884,0.9119,Needs coaching,True
+SUP007,Riad Mia,riad.mia007@example.com,LINE-03,60,59,42,0.7119,3.06,0.9202,0.9081,Steady,True
+SUP008,Sajid Rashid,sajid.rashid008@example.com,LINE-04,60,59,46,0.7797,2.96,0.9134,0.9123,Steady,True
+SUP009,Riad Khan,riad.khan009@example.com,LINE-01,60,60,36,0.6,5.26,0.9332,0.9224,Needs coaching,True
+SUP010,Nayeem Kabir,nayeem.kabir010@example.com,LINE-02,60,58,27,0.4655,5.64,0.911,0.8704,Needs coaching,True
+SUP011,Maliha Mahmud,maliha.mahmud011@example.com,LINE-03,60,59,38,0.6441,4.06,0.9142,0.8895,Needs coaching,True
+SUP012,Sohan Uddin,sohan.uddin012@example.com,LINE-04,60,60,33,0.55,5.45,0.9185,0.8881,Needs coaching,True
+SUP013,Anika Begum,anika.begum013@example.com,LINE-01,60,60,35,0.5833,4.57,0.9139,0.9017,Needs coaching,True
+SUP014,Samira Ahmed,samira.ahmed014@example.com,LINE-02,60,59,44,0.7458,2.25,0.9225,0.8917,Steady,True
+SUP015,Sajid Kabir,sajid.kabir015@example.com,LINE-03,60,60,32,0.5333,5.54,0.9153,0.908,Needs coaching,True
+SUP016,Adnan Haque,adnan.haque016@example.com,LINE-04,60,58,45,0.7759,2.75,0.9264,0.9311,Steady,True
+SUP017,Sadia Bhuiyan,sadia.bhuiyan017@example.com,LINE-01,60,59,26,0.4407,6.66,0.9183,0.9114,Needs coaching,True
+SUP018,Sohan Uddin,sohan.uddin018@example.com,LINE-02,60,57,36,0.6316,4.95,0.8937,0.8473,Needs coaching,True
+SUP019,Tasmia Sarker,tasmia.sarker019@example.com,LINE-03,60,59,34,0.5763,4.28,0.8973,0.8659,Needs coaching,True
+SUP020,Shuvo Haque,shuvo.haque020@example.com,LINE-04,60,60,36,0.6,3.99,0.9243,0.8891,Needs coaching,True
