@@ -66,20 +66,21 @@ type ProfileSettings = {
 type NavigationItem = {
   id: DashboardPage;
   label: string;
+  emoji: string;
 };
 
 const controlItems: NavigationItem[] = [
-  { id: "overview", label: "Overview" },
-  { id: "production", label: "Production" },
-  { id: "quality", label: "Quality" },
-  { id: "workforce", label: "Workforce" },
+  { id: "overview", label: "Overview", emoji: "📊" },
+  { id: "production", label: "Production", emoji: "🏭" },
+  { id: "quality", label: "Quality", emoji: "✅" },
+  { id: "workforce", label: "Workforce", emoji: "👥" },
 ];
 
 const logisticsItems: NavigationItem[] = [
-  { id: "shipments", label: "Shipments" },
-  { id: "export", label: "C&F / Export" },
-  { id: "inventory", label: "Inventory" },
-  { id: "downtime", label: "Downtime" },
+  { id: "shipments", label: "Shipments", emoji: "🚢" },
+  { id: "export", label: "C&F / Export", emoji: "🛃" },
+  { id: "inventory", label: "Inventory", emoji: "📦" },
+  { id: "downtime", label: "Downtime", emoji: "⏱️" },
 ];
 
 function getInitialTheme(): ThemeMode {
@@ -652,7 +653,7 @@ function Dashboard({
                 aria-expanded={openMenu === "control"}
                 aria-haspopup="true"
               >
-                CONTROL
+                🧭 CONTROL
                 <ChevronDown size={15} />
               </button>
 
@@ -670,7 +671,7 @@ function Dashboard({
                       }
                       onClick={() => selectPage(item.id)}
                     >
-                      {item.label}
+                      <span className="rmg-nav-emoji">{item.emoji}</span>{item.label}
                     </button>
                   ))}
                 </div>
@@ -689,7 +690,7 @@ function Dashboard({
                 aria-expanded={openMenu === "logistics"}
                 aria-haspopup="true"
               >
-                LOGISTICS
+                🚚 LOGISTICS
                 <ChevronDown size={15} />
               </button>
 
@@ -707,7 +708,7 @@ function Dashboard({
                       }
                       onClick={() => selectPage(item.id)}
                     >
-                      {item.label}
+                      <span className="rmg-nav-emoji">{item.emoji}</span>{item.label}
                     </button>
                   ))}
                 </div>

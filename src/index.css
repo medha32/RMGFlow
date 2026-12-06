@@ -1,32 +1,35 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 
-/* RMGFLOW GLOBAL STYLES */
-
+/* RMGFLOW shared typography and browser reset. Page colors are applied by theme.css. */
 :root {
-  font-family: "Courier New", monospace;
-  color: #d5d9e2;
-  background: #070a0f;
+  font-family: "Manrope", Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
   color-scheme: dark;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html,
 body,
 #root {
-  margin: 0;
-  padding: 0;
+  width: 100%;
   min-width: 320px;
   min-height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
   min-height: 100vh;
-  background: #070a0f;
+  font-family: "Manrope", Arial, sans-serif;
 }
 
 button,
@@ -40,6 +43,16 @@ button {
   cursor: pointer;
 }
 
-img {
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+svg {
   max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid #d9a23b;
+  outline-offset: 2px;
 }

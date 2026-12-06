@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   Camera,
   CheckCircle2,
@@ -89,10 +89,14 @@ export default function AccountSettingsMenu({
     return avatarUrl;
   }, [avatarFile, avatarUrl]);
 
-  useEffect(() => {
+  // Apply the theme before the browser paints the next frame. The global theme
+  // stylesheet listens to this attribute and updates every workspace, not only
+  // the account popover.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.body.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
+    document.body.style.colorScheme = theme;
     try {
       window.localStorage.setItem("rmgflow-theme", theme);
     } catch {

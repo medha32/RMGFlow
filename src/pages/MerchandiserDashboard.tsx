@@ -11,7 +11,6 @@ import {
   FileCheck2,
   FileText,
   LayoutDashboard,
-  LogOut,
   Menu,
   Package,
   Plane,
@@ -20,14 +19,15 @@ import {
   Search,
   Ship,
   Truck,
-  UserRound,
   X,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import AccountMenu from "../components/AccountMenu";
 import "./MerchandiserDashboard.css";
 
 type MerchandiserDashboardProps = {
   userEmail: string;
+  userId: string;
   userName?: string;
   onLogout: () => void;
 };
@@ -140,11 +140,12 @@ function StatusPill({ value }: { value: string | null | undefined }) {
 
 function MerchandiserDashboard({
   userEmail,
+  userId,
   userName,
   onLogout,
 }: MerchandiserDashboardProps) {
   const [activePage, setActivePage] = useState<PageKey>("overview");
-  const [openMenu, setOpenMenu] = useState<"control" | "logistics" | "profile" | null>(null);
+  const [openMenu, setOpenMenu] = useState<"control" | "logistics" | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
@@ -606,7 +607,6 @@ function MerchandiserDashboard({
     </section>
   );
 
-  const currentName = userName?.trim() || userEmail.split("@")[0] || "Merchandiser";
 
   return (
     <div className="md-app-shell">
@@ -623,7 +623,7 @@ function MerchandiserDashboard({
         <nav className={`md-main-nav ${mobileMenuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           <div className="md-nav-group">
             <button className={`md-nav-trigger ${["overview", "purchase-orders"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "control" ? null : "control")}>
-              <LayoutDashboard size={16} /> Control <ChevronDown size={14} />
+              <LayoutDashboard size={16} />Control <ChevronDown size={14} />
             </button>
             {openMenu === "control" && <div className="md-nav-dropdown">
               <button type="button" onClick={() => changePage("overview")}>Overview</button>
@@ -632,7 +632,7 @@ function MerchandiserDashboard({
           </div>
           <div className="md-nav-group">
             <button className={`md-nav-trigger ${["shipments", "documents"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "logistics" ? null : "logistics")}>
-              <Truck size={16} /> Logistics <ChevronDown size={14} />
+              <Truck size={16} />Logistics <ChevronDown size={14} />
             </button>
             {openMenu === "logistics" && <div className="md-nav-dropdown">
               <button type="button" onClick={() => changePage("shipments")}>Shipments</button>
@@ -641,18 +641,16 @@ function MerchandiserDashboard({
           </div>
         </nav>
 
-        <div className="md-topbar-user">
-          <span className="md-user-email">{userEmail}</span>
-          <div className="md-nav-group">
-            <button className="md-avatar-button" type="button" onClick={() => setOpenMenu(openMenu === "profile" ? null : "profile")} aria-label="Open account menu">
-              <UserRound size={18} />
-            </button>
-            {openMenu === "profile" && <div className="md-nav-dropdown md-profile-dropdown">
-              <div className="md-profile-summary"><strong>{currentName}</strong><span>Merchandiser</span><small>{userEmail}</small></div>
-              <button type="button" onClick={onLogout}><LogOut size={15} /> Sign out</button>
-            </div>}
-          </div>
-        </div>
+        <AccountMenu
+          userId={userId}
+          userEmail={userEmail}
+          userName={userName?.trim() || userEmail.split("@")[0]}
+          userRole="merchandiser"
+          onLogout={onLogout}
+          className="md-topbar-user"
+          emailClassName="md-user-email"
+          buttonClassName="md-avatar-button"
+        />
       </header>
 
       <main className="md-main-content">

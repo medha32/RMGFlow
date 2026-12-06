@@ -28,3 +28,19 @@ dist-ssr
 .env.*.local
 node_modules/
 dist/
+# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env.*
+!.env.example
+# Local demo datasets
+/data/
+
+# Local ML model artifacts
+/ml_artifacts/
+
+# Local CSS diagnostic
+/check-css.mjs

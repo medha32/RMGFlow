@@ -177,3 +177,32 @@
   outline: 2px solid #ffad27;
   outline-offset: 3px;
 }
+/* Admin account menu alignment: uses the same shared AccountMenu as Supervisor */
+.ad-account-email {
+  color: #9eafc2;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Match the compact back button used on the Supervisor workspace */
+.ad-back-button {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.ad-back-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 760px) {
+  .ad-account-email {
+    display: none;
+  }
+}

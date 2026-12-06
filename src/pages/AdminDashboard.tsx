@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Building2,
   Check,
   CheckCircle2,
@@ -12,7 +13,6 @@ import {
   FileCheck2,
   FileText,
   LayoutDashboard,
-  LogOut,
   Menu,
   Package,
   RefreshCw,
@@ -29,6 +29,8 @@ import {
   Ban,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import AccountMenu from "../components/AccountMenu";
+import SupervisorAnalytics from "./SupervisorAnalytics";
 import "./AdminDashboard.css";
 
 type AdminDashboardProps = {
@@ -47,7 +49,8 @@ type AppRole =
   | "hr"
   | "operator"
   | "freight_forwarder"
-  | "c_and_f_agent";
+  | "c_and_f_agent"
+  | "customs_authority";
 
 type ProfileRow = {
   id: string;
@@ -100,7 +103,7 @@ type ShipmentDocument = {
   file_path: string | null;
 };
 
-type PageKey = "overview" | "approvals" | "users" | "buyers" | "orders" | "shipments" | "documents";
+type PageKey = "overview" | "approvals" | "users" | "buyers" | "orders" | "shipments" | "documents" | "supervisor-performance";
 
 type BuyerForm = {
   name: string;
@@ -119,6 +122,7 @@ const ROLE_LABELS: Record<AppRole, string> = {
   operator: "Operator / Worker",
   freight_forwarder: "Freight Forwarder",
   c_and_f_agent: "C&F Agent",
+  customs_authority: "Customs Authority (Demo)",
 };
 
 const ASSIGNABLE_ROLES: Array<{ value: Exclude<AppRole, "admin">; label: string }> = [
@@ -130,6 +134,7 @@ const ASSIGNABLE_ROLES: Array<{ value: Exclude<AppRole, "admin">; label: string 
   { value: "operator", label: "Operator / Worker" },
   { value: "freight_forwarder", label: "Freight Forwarder" },
   { value: "c_and_f_agent", label: "C&F Agent" },
+  { value: "customs_authority", label: "Customs Authority (Demo)" },
 ];
 
 const PAGE_META: Record<PageKey, { title: string; subtitle: string }> = {
@@ -140,6 +145,7 @@ const PAGE_META: Record<PageKey, { title: string; subtitle: string }> = {
   orders: { title: "Purchase orders", subtitle: "Monitor buyer orders and their current production lifecycle status." },
   shipments: { title: "Shipments", subtitle: "Monitor freight bookings, customs progress and delivery milestones." },
   documents: { title: "Export documents", subtitle: "Review document checklist completion across shipment records." },
+  "supervisor-performance": { title: "Supervisor performance", subtitle: "Review synthetic supervisor task completion, on-time delivery and ML model evaluation." },
 };
 
 const EMPTY_BUYER_FORM: BuyerForm = { name: "", country: "", contact_name: "", email: "" };
@@ -199,7 +205,7 @@ function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; d
 
 function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboardProps) {
   const [activePage, setActivePage] = useState<PageKey>("overview");
-  const [openMenu, setOpenMenu] = useState<"control" | "logistics" | "profile" | null>(null);
+  const [openMenu, setOpenMenu] = useState<"control" | "logistics" | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
@@ -486,7 +492,7 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
           title="Back to Admin Dashboard"
           aria-label="Back to Admin Dashboard"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={14} />
         </button>
       )}
 
@@ -573,6 +579,7 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
           <Shortcut icon={<Building2 size={18} />} title="Manage buyers" detail="Maintain buyer records" onClick={() => goTo("buyers")} />
           <Shortcut icon={<Package size={18} />} title="Monitor orders" detail="Review PO statuses" onClick={() => goTo("orders")} />
           <Shortcut icon={<Truck size={18} />} title="Track shipments" detail="Review logistics updates" onClick={() => goTo("shipments")} />
+          <Shortcut icon={<BarChart3 size={18} />} title="Supervisor performance" detail="Review task completion and ML analysis" onClick={() => goTo("supervisor-performance")} />
         </div>
       </section>
     </>
@@ -668,6 +675,7 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
       case "orders": return renderOrders();
       case "shipments": return renderShipments();
       case "documents": return renderDocuments();
+      case "supervisor-performance": return <SupervisorAnalytics />;
       default: return renderOverview();
     }
   };
@@ -684,31 +692,28 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
         </button>
         <nav className={`ad-navigation ${mobileMenuOpen ? "is-open" : ""}`} aria-label="Admin navigation">
           <div className="ad-nav-group">
-            <button className={`ad-nav-trigger ${["overview", "approvals", "users", "buyers"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "control" ? null : "control")}><LayoutDashboard size={16} /> Control <ChevronDown size={14} /></button>
-            {openMenu === "control" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("overview")}>Overview</button><button type="button" onClick={() => goTo("approvals")}>Account requests <span>{pendingProfiles.length}</span></button><button type="button" onClick={() => goTo("users")}>Users</button><button type="button" onClick={() => goTo("buyers")}>Buyers</button></div>}
+            <button className={`ad-nav-trigger ${["overview", "approvals", "users", "buyers", "supervisor-performance"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "control" ? null : "control")}><LayoutDashboard size={16} /> <span className="rmg-nav-emoji">🧭</span>Control <ChevronDown size={14} /></button>
+            {openMenu === "control" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("overview")}><span className="rmg-nav-emoji">📊</span>Overview</button><button type="button" onClick={() => goTo("approvals")}><span className="rmg-nav-emoji">📨</span>Account requests <span>{pendingProfiles.length}</span></button><button type="button" onClick={() => goTo("users")}><span className="rmg-nav-emoji">👥</span>Users</button><button type="button" onClick={() => goTo("buyers")}><span className="rmg-nav-emoji">🏷️</span>Buyers</button><button type="button" onClick={() => goTo("supervisor-performance")}><span className="rmg-nav-emoji">📈</span>Supervisor performance</button></div>}
           </div>
           <div className="ad-nav-group">
-            <button className={`ad-nav-trigger ${["orders", "shipments", "documents"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "logistics" ? null : "logistics")}><Truck size={16} /> Logistics <ChevronDown size={14} /></button>
-            {openMenu === "logistics" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("orders")}>Purchase Orders</button><button type="button" onClick={() => goTo("shipments")}>Shipments</button><button type="button" onClick={() => goTo("documents")}>Documents</button></div>}
+            <button className={`ad-nav-trigger ${["orders", "shipments", "documents"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "logistics" ? null : "logistics")}><Truck size={16} /> <span className="rmg-nav-emoji">🚚</span>Logistics <ChevronDown size={14} /></button>
+            {openMenu === "logistics" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("orders")}><span className="rmg-nav-emoji">📋</span>Purchase Orders</button><button type="button" onClick={() => goTo("shipments")}><span className="rmg-nav-emoji">🚢</span>Shipments</button><button type="button" onClick={() => goTo("documents")}><span className="rmg-nav-emoji">📄</span>Documents</button></div>}
           </div>
         </nav>
-        <div className="ad-topbar-account">
-          <span>{userEmail}</span>
-          <div className="ad-nav-group">
-            <button className="ad-avatar" type="button" aria-label="Open account menu" onClick={() => setOpenMenu(openMenu === "profile" ? null : "profile")}><UserRound size={18} /></button>
-            {openMenu === "profile" && <div className="ad-dropdown ad-profile-dropdown"><div className="ad-profile-summary"><strong>{currentName}</strong><span>Administrator</span><small>{userEmail}</small></div><button
-  type="button"
-  onClick={() => {
-    setOpenMenu(null);
-    setMobileMenuOpen(false);
-    onLogout();
-  }}
->
-  <LogOut size={14} />
-  Sign out
-</button></div>}
-          </div>
-        </div>
+        <AccountMenu
+          userId={userId}
+          userEmail={userEmail}
+          userName={currentName}
+          userRole="admin"
+          onLogout={() => {
+            setOpenMenu(null);
+            setMobileMenuOpen(false);
+            onLogout();
+          }}
+          className="ad-topbar-account"
+          emailClassName="ad-account-email"
+          buttonClassName="ad-avatar"
+        />
       </header>
 
       <main className="ad-main">

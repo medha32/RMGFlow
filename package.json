@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seed:demo": "node scripts/seed-demo-accounts.mjs",
+    "import:demo-data": "node scripts/import-demo-data.mjs",
+    "check:demo-roles": "node scripts/check-demo-roles.mjs",
+    "train:supervisor-ml": "python scripts/train_supervisor_model.py"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

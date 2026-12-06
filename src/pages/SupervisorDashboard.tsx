@@ -42,6 +42,7 @@ type HourlyOutput = { id: string; line_id: string; po_id: string; operation_id: 
 type DowntimeLog = { id: string; line_id: string; po_id: string | null; operation_id: string | null; reason: string; description: string | null; started_at: string; ended_at: string | null };
 type Inspection = { id: string; line_id: string; po_id: string; checkpoint: string; garments_inspected: number; passed_first_time: number; inspected_at: string };
 type Defect = { id: string; inspection_id: string; defect_type: string; quantity: number; logged_at: string };
+type ProductionLinePlan = { po_id: string; line_id: string; plan_status: string; planned_quantity: number; planned_start_date: string; planned_end_date: string };
 
 type HourlyForm = {
   line_id: string;
@@ -148,6 +149,7 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
   const [downtimeRows, setDowntimeRows] = useState<DowntimeLog[]>([]);
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [defects, setDefects] = useState<Defect[]>([]);
+  const [linePlans, setLinePlans] = useState<ProductionLinePlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [dbErrors, setDbErrors] = useState<string[]>([]);
@@ -168,6 +170,11 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
   const selectedLine = lines.find((line) => line.id === selectedLineId) ?? lines[0] ?? null;
   const selectedBundle = bundles.find((bundle) => bundle.id === selectedBundleId) ?? null;
   const selectedOperation = operations.find((operation) => operation.id === candidateOperationId) ?? null;
+  // If Production Manager has created line plans, show each Supervisor only the
+  // orders allocated to their selected line. Keep legacy behavior until first plan exists.
+  const scopedOrders = linePlans.length
+    ? orders.filter((order) => linePlans.some((plan) => plan.po_id === order.id && plan.line_id === selectedLine?.id && plan.plan_status !== "completed"))
+    : orders;
 
   const loadData = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
@@ -186,13 +193,13 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
         setLines([]);
         setSelectedLineId("");
         setOrders([]); setStyles([]); setOperations([]); setWorkers([]); setAvailability([]);
-        setSkills([]); setBundles([]); setHourlyRows([]); setDowntimeRows([]); setInspections([]); setDefects([]);
+        setSkills([]); setBundles([]); setHourlyRows([]); setDowntimeRows([]); setInspections([]); setDefects([]); setLinePlans([]);
         setLoading(false); setRefreshing(false);
         return;
       }
 
       const [lineResult, orderResult, styleResult, operationResult, workerResult, availabilityResult,
-        skillResult, bundleResult, hourlyResult, downtimeResult, inspectionResult, defectResult] = await Promise.all([
+        skillResult, bundleResult, hourlyResult, downtimeResult, inspectionResult, defectResult, planResult] = await Promise.all([
         supabase.from("lines").select("id, line_code, name").in("id", lineIds).eq("is_active", true).order("line_code"),
         supabase.from("purchase_orders").select("id, po_number, quantity, status, ex_factory_date, buyer_id")
           .in("status", ["confirmed", "in_production", "ready_for_shipment"]).order("ex_factory_date"),
@@ -213,10 +220,12 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
           .in("line_id", lineIds).order("inspected_at", { ascending: false }).limit(150),
         supabase.from("defects").select("id, inspection_id, defect_type, quantity, logged_at")
           .order("logged_at", { ascending: false }).limit(300),
+        supabase.from("production_line_plans").select("po_id, line_id, plan_status, planned_quantity, planned_start_date, planned_end_date")
+          .in("line_id", lineIds).order("planned_start_date", { ascending: true }),
       ]);
 
       const errors = [lineResult, orderResult, styleResult, operationResult, workerResult, availabilityResult,
-        skillResult, bundleResult, hourlyResult, downtimeResult, inspectionResult, defectResult]
+        skillResult, bundleResult, hourlyResult, downtimeResult, inspectionResult, defectResult, planResult]
         .filter((result) => result.error)
         .map((result) => result.error!.message);
       setDbErrors(errors);
@@ -232,6 +241,7 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
       setDowntimeRows((downtimeResult.data ?? []) as DowntimeLog[]);
       setInspections((inspectionResult.data ?? []) as Inspection[]);
       setDefects((defectResult.data ?? []) as Defect[]);
+      setLinePlans((planResult.data ?? []) as ProductionLinePlan[]);
 
       const validLineIds = (lineResult.data ?? []).map((line: Line) => line.id);
       if (!validLineIds.includes(selectedLineId)) setSelectedLineId(validLineIds[0] ?? "");
@@ -245,7 +255,11 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
     }
   }, [userId, today, selectedLineId, hourlyForm.line_id, bundleForm.line_id]);
 
-  useEffect(() => { void loadData(); }, [loadData]);
+  useEffect(() => {
+    // Initial Supabase load; the state updates occur after the asynchronous request returns.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadData();
+  }, [loadData]);
 
   useEffect(() => {
     const channel = supabase
@@ -253,6 +267,7 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
       .on("postgres_changes", { event: "*", schema: "public", table: "hourly_output" }, () => { void loadData(true); })
       .on("postgres_changes", { event: "*", schema: "public", table: "bundles" }, () => { void loadData(true); })
       .on("postgres_changes", { event: "*", schema: "public", table: "downtime_logs" }, () => { void loadData(true); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "production_line_plans" }, () => { void loadData(true); })
       .on("postgres_changes", { event: "*", schema: "public", table: "worker_availability" }, () => { void loadData(true); })
       .on("postgres_changes", { event: "*", schema: "public", table: "qc_inspections" }, () => { void loadData(true); })
       .subscribe();
@@ -505,10 +520,10 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
       <div className="sv-grid-two">
         <section className="sv-panel">
           <PanelHeading title="Production orders" subtitle="Confirmed orders ready to start or currently in production" action={<button className="sv-text-button" onClick={() => navigate("production")}>View production <ArrowRight size={14} /></button>} />
-          {orders.filter((order) => ["confirmed", "in_production"].includes(order.status)).length === 0
+          {scopedOrders.filter((order) => ["confirmed", "in_production"].includes(order.status)).length === 0
             ? <EmptyState icon={<Package size={20} />} title="No active production orders" detail="Confirmed purchase orders will appear here when the Production Manager approves them." />
             : <div className="sv-order-list">
-              {orders.filter((order) => ["confirmed", "in_production"].includes(order.status)).slice(0, 5).map((order) => (
+              {scopedOrders.filter((order) => ["confirmed", "in_production"].includes(order.status)).slice(0, 5).map((order) => (
                 <div className="sv-order-row" key={order.id}>
                   <div><strong>{order.po_number}</strong><span>{Number(order.quantity).toLocaleString()} pieces · Due {formatDate(order.ex_factory_date)}</span></div>
                   <div className="sv-order-actions"><StatusPill value={order.status} />{order.status === "confirmed" && <button className="sv-small-button" disabled={startingOrderId === order.id} onClick={() => void handleStartProduction(order)}>{startingOrderId === order.id ? "Starting…" : "Start production"}</button>}</div>
@@ -542,8 +557,8 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
       <section className="sv-panel">
         <PanelHeading title="Orders awaiting production" subtitle="A Supervisor can start production after the Production Manager confirms an order." />
         <div className="sv-table-wrap"><table className="sv-table"><thead><tr><th>PO number</th><th>Quantity</th><th>Ex-factory</th><th>Status</th><th>Action</th></tr></thead><tbody>
-          {orders.filter((order) => ["confirmed", "in_production"].includes(order.status)).map((order) => <tr key={order.id}><td className="sv-strong">{order.po_number}</td><td>{Number(order.quantity).toLocaleString()}</td><td>{formatDate(order.ex_factory_date)}</td><td><StatusPill value={order.status} /></td><td>{order.status === "confirmed" ? <button className="sv-small-button" disabled={startingOrderId === order.id} onClick={() => void handleStartProduction(order)}>{startingOrderId === order.id ? "Starting…" : "Start production"}</button> : <span className="sv-muted">Production started</span>}</td></tr>)}
-          {orders.filter((order) => ["confirmed", "in_production"].includes(order.status)).length === 0 && <tr><td colSpan={5}><EmptyState icon={<ClipboardList size={20} />} title="No confirmed orders" detail="The Production Manager must confirm a submitted PO before production starts." /></td></tr>}
+          {scopedOrders.filter((order) => ["confirmed", "in_production"].includes(order.status)).map((order) => <tr key={order.id}><td className="sv-strong">{order.po_number}</td><td>{Number(order.quantity).toLocaleString()}</td><td>{formatDate(order.ex_factory_date)}</td><td><StatusPill value={order.status} /></td><td>{order.status === "confirmed" ? <button className="sv-small-button" disabled={startingOrderId === order.id} onClick={() => void handleStartProduction(order)}>{startingOrderId === order.id ? "Starting…" : "Start production"}</button> : <span className="sv-muted">Production started</span>}</td></tr>)}
+          {scopedOrders.filter((order) => ["confirmed", "in_production"].includes(order.status)).length === 0 && <tr><td colSpan={5}><EmptyState icon={<ClipboardList size={20} />} title="No confirmed orders" detail="The Production Manager must confirm a submitted PO before production starts." /></td></tr>}
         </tbody></table></div>
       </section>
       <section className="sv-panel"><PanelHeading title="Hourly production log" subtitle="Target, actual output and calculated SMV efficiency" /><HourlyTable rows={currentLineHourly} orders={orderMap} operations={operationMap} lines={lines} /></section>
@@ -637,13 +652,13 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
     }
   };
 
-  const controlPages: Array<{ key: PageKey; label: string; icon: ReactNode }> = [
-    { key: "overview", label: "Overview", icon: <Activity size={15} /> },
-    { key: "production", label: "Production", icon: <Gauge size={15} /> },
-    { key: "qr-tracking", label: "QR bundle tracking", icon: <QrCode size={15} /> },
-    { key: "workforce", label: "Workforce", icon: <Users size={15} /> },
-    { key: "downtime", label: "Downtime", icon: <Clock3 size={15} /> },
-    { key: "quality", label: "Quality overview", icon: <ShieldCheck size={15} /> },
+  const controlPages: Array<{ key: PageKey; label: string; icon: ReactNode}> = [
+    { key: "overview", label: "Overview", icon: <Activity size={15} />},
+    { key: "production", label: "Production", icon: <Gauge size={15} />},
+    { key: "qr-tracking", label: "QR bundle tracking", icon: <QrCode size={15} />},
+    { key: "workforce", label: "Workforce", icon: <Users size={15} />},
+    { key: "downtime", label: "Downtime", icon: <Clock3 size={15} />},
+    { key: "quality", label: "Quality overview", icon: <ShieldCheck size={15} />},
   ];
 
   return (
@@ -653,10 +668,10 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
         <button className="sv-mobile-menu-button" type="button" onClick={() => setMobileMenuOpen((current) => !current)} aria-label="Toggle menu"><Menu size={21} /></button>
         <nav className={`sv-main-nav ${mobileMenuOpen ? "is-open" : ""}`}>
           <div className="sv-nav-dropdown-wrap">
-            <button className={`sv-nav-trigger ${activePage !== "quality" ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "control" ? null : "control")}><ClipboardList size={16} /> Control <span className="sv-chevron"></span></button>
+            <button className={`sv-nav-trigger ${activePage !== "quality" ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "control" ? null : "control")}><ClipboardList size={16} />Control <span className="sv-chevron"></span></button>
             {openMenu === "control" && <div className="sv-nav-dropdown">{controlPages.map((page) => <button key={page.key} type="button" className={activePage === page.key ? "is-current" : ""} onClick={() => navigate(page.key)}>{page.icon}{page.label}</button>)}</div>}
           </div>
-          <button className={`sv-nav-trigger ${activePage === "quality" ? "is-active" : ""}`} type="button" onClick={() => navigate("quality")}><ShieldCheck size={16} /> Quality</button>
+          <button className={`sv-nav-trigger ${activePage === "quality" ? "is-active" : ""}`} type="button" onClick={() => navigate("quality")}><ShieldCheck size={16} />Quality</button>
         </nav>
         <AccountMenu
           userId={userId}
@@ -692,7 +707,7 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
 
       {openHourlyModal && <div className="sv-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpenHourlyModal(false); }}><section className="sv-modal" role="dialog" aria-modal="true" aria-labelledby="sv-hourly-title"><div className="sv-modal-heading"><div><span className="sv-eyebrow">PRODUCTION ENTRY</span><h2 id="sv-hourly-title">Record hourly output</h2><p>Enter the target and actual output for one hour.</p></div><button className="sv-icon-button" type="button" onClick={() => setOpenHourlyModal(false)}><X size={17} /></button></div><form className="sv-form-grid" onSubmit={handleHourlySubmit}>
         <label className="sv-field"><span>Production line</span><select required value={hourlyForm.line_id} onChange={(event) => setHourlyForm((current) => ({ ...current, line_id: event.target.value }))}><option value="">Select line</option>{lines.map((line) => <option key={line.id} value={line.id}>{line.line_code} · {line.name}</option>)}</select></label>
-        <label className="sv-field"><span>Purchase order</span><select required value={hourlyForm.po_id} onChange={(event) => setHourlyForm((current) => ({ ...current, po_id: event.target.value }))}><option value="">Select PO</option>{orders.filter((order) => ["confirmed", "in_production"].includes(order.status)).map((order) => <option key={order.id} value={order.id}>{order.po_number}</option>)}</select></label>
+        <label className="sv-field"><span>Purchase order</span><select required value={hourlyForm.po_id} onChange={(event) => setHourlyForm((current) => ({ ...current, po_id: event.target.value }))}><option value="">Select PO</option>{scopedOrders.filter((order) => ["confirmed", "in_production"].includes(order.status)).map((order) => <option key={order.id} value={order.id}>{order.po_number}</option>)}</select></label>
         <label className="sv-field sv-field--wide"><span>Operation</span><select required value={hourlyForm.operation_id} onChange={(event) => setHourlyForm((current) => ({ ...current, operation_id: event.target.value }))}><option value="">Select operation / workstation</option>{operations.map((operation) => <option key={operation.id} value={operation.id}>{operation.name} · SMV {operation.smv}</option>)}</select></label>
         <label className="sv-field"><span>Hour slot</span><input type="datetime-local" required value={hourlyForm.hour_slot} onChange={(event) => setHourlyForm((current) => ({ ...current, hour_slot: event.target.value }))} /></label>
         <label className="sv-field"><span>Target pieces</span><input type="number" min="0" required value={hourlyForm.target} onChange={(event) => setHourlyForm((current) => ({ ...current, target: event.target.value }))} /></label>
@@ -705,7 +720,7 @@ function SupervisorDashboard({ userEmail, userName, userId, onLogout }: Supervis
 
       {openBundleModal && <div className="sv-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpenBundleModal(false); }}><section className="sv-modal" role="dialog" aria-modal="true" aria-labelledby="sv-bundle-title"><div className="sv-modal-heading"><div><span className="sv-eyebrow">BUNDLE REGISTRATION</span><h2 id="sv-bundle-title">Register a QR bundle</h2><p>Create a unique bundle identifier for scanning.</p></div><button className="sv-icon-button" type="button" onClick={() => setOpenBundleModal(false)}><X size={17} /></button></div><form className="sv-form-grid" onSubmit={handleBundleCreate}>
         <label className="sv-field"><span>Production line</span><select required value={bundleForm.line_id} onChange={(event) => setBundleForm((current) => ({ ...current, line_id: event.target.value }))}><option value="">Select line</option>{lines.map((line) => <option key={line.id} value={line.id}>{line.line_code} · {line.name}</option>)}</select></label>
-        <label className="sv-field"><span>Purchase order</span><select required value={bundleForm.po_id} onChange={(event) => setBundleForm((current) => ({ ...current, po_id: event.target.value, style_id: "" }))}><option value="">Select PO</option>{orders.filter((order) => order.status === "in_production").map((order) => <option key={order.id} value={order.id}>{order.po_number}</option>)}</select></label>
+        <label className="sv-field"><span>Purchase order</span><select required value={bundleForm.po_id} onChange={(event) => setBundleForm((current) => ({ ...current, po_id: event.target.value, style_id: "" }))}><option value="">Select PO</option>{scopedOrders.filter((order) => order.status === "in_production").map((order) => <option key={order.id} value={order.id}>{order.po_number}</option>)}</select></label>
         <label className="sv-field"><span>Style</span><select required value={bundleForm.style_id} onChange={(event) => setBundleForm((current) => ({ ...current, style_id: event.target.value }))}><option value="">Select style</option>{styles.filter((style) => style.po_id === bundleForm.po_id).map((style) => <option key={style.id} value={style.id}>{style.style_no}</option>)}</select></label>
         <label className="sv-field"><span>Starting operation</span><select required value={bundleForm.operation_id} onChange={(event) => setBundleForm((current) => ({ ...current, operation_id: event.target.value }))}><option value="">Select operation</option>{operations.filter((operation) => operation.style_id === bundleForm.style_id || operation.style_id === null).map((operation) => <option key={operation.id} value={operation.id}>{operation.sequence}. {operation.name}</option>)}</select></label>
         <label className="sv-field"><span>Bundle number</span><input required value={bundleForm.bundle_no} onChange={(event) => setBundleForm((current) => ({ ...current, bundle_no: event.target.value }))} placeholder="BUNDLE-001" /></label>

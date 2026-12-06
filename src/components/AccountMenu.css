@@ -5,7 +5,7 @@
   --rmg-account-border: rgba(148, 163, 184, .22);
   --rmg-account-text: #e8eef7;
   --rmg-account-muted: #9aabc0;
-  --rmg-account-accent: #5aa7ef;
+  --rmg-account-accent: #d6a044;
   --rmg-account-danger: #f07878;
 }
 
@@ -16,7 +16,7 @@
   --rmg-account-border: #dce3ec;
   --rmg-account-text: #172334;
   --rmg-account-muted: #65758a;
-  --rmg-account-accent: #176fc1;
+  --rmg-account-accent: #b67b22;
   --rmg-account-danger: #c53b43;
 }
 
@@ -87,7 +87,7 @@
 .rmg-account-divider { height: 1px; margin: 6px 4px; background: var(--rmg-account-border); }
 .rmg-theme-switch { display: inline-flex; width: 31px; height: 18px; align-items: center; padding: 2px; border-radius: 20px; background: #43546a; transition: background .18s ease; }
 .rmg-theme-switch i { width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
-.rmg-theme-switch.is-light { background: #2f8ad6; }
+.rmg-theme-switch.is-light { background: #c48a2b; }
 .rmg-theme-switch.is-light i { transform: translateX(13px); }
 
 .rmg-settings-overlay { position: fixed; z-index: 2000; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4, 11, 22, .68); backdrop-filter: blur(5px); }

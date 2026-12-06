@@ -1,0 +1,1101 @@
+/*
+ * RMGFlow design system
+ * Loaded last from main.tsx so shared tokens and component rules are consistent
+ * across every role workspace. The existing Factory/Building icons in each
+ * brand mark are intentionally untouched.
+ */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --rmg-page-bg: #f3f5f8;
+  --rmg-surface: #ffffff;
+  --rmg-surface-raised: #f8fafc;
+  --rmg-surface-soft: #f1f4f7;
+  --rmg-text: #344256;
+  --rmg-text-strong: #182638;
+  --rmg-muted: #68778b;
+  --rmg-faint: #8794a5;
+  --rmg-border: #dfe5ec;
+  --rmg-border-soft: #e9edf2;
+  --rmg-input-bg: #ffffff;
+  --rmg-hover: #f5f8fb;
+  --rmg-accent: #c48a2b;
+  --rmg-accent-strong: #a96f18;
+  --rmg-accent-soft: #fff5e3;
+  --rmg-accent-border: #ead5ad;
+  --rmg-shadow: 0 5px 18px rgba(24, 38, 56, .055);
+  --rmg-shadow-raised: 0 14px 36px rgba(24, 38, 56, .12);
+  --rmg-nav-bg: #0c121c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rmg-page-bg: #0b1220;
+  --rmg-surface: #111c2b;
+  --rmg-surface-raised: #172538;
+  --rmg-surface-soft: #0e1928;
+  --rmg-text: #cbd6e5;
+  --rmg-text-strong: #f4f7fb;
+  --rmg-muted: #a8b6c9;
+  --rmg-faint: #8292a8;
+  --rmg-border: #2a3a50;
+  --rmg-border-soft: #223249;
+  --rmg-input-bg: #0d1929;
+  --rmg-hover: #1a2a40;
+  --rmg-accent: #f0b64f;
+  --rmg-accent-strong: #ffd17d;
+  --rmg-accent-soft: rgba(240, 182, 79, .13);
+  --rmg-accent-border: rgba(240, 182, 79, .28);
+  --rmg-shadow: 0 7px 22px rgba(0, 0, 0, .20);
+  --rmg-shadow-raised: 0 18px 42px rgba(0, 0, 0, .34);
+  --rmg-nav-bg: #0c121c;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--rmg-page-bg) !important;
+  color: var(--rmg-text);
+  font-family: "Manrope", Arial, sans-serif !important;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Manrope", Arial, sans-serif !important;
+}
+
+:is(
+  .ad-app-shell, .md-app-shell, .sv-app, .cf-app-shell, .ff-shell,
+  .hr-app-shell, .op-app-shell, .pm-shell, .qc-app-shell, .dashboard-page,
+  .production-page, .sa-page
+) {
+  min-height: 100vh;
+  background: var(--rmg-page-bg) !important;
+  color: var(--rmg-text) !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Override legacy per-page font declarations; headings and emoji markers are styled below. */
+:is(
+  .ad-app-shell, .md-app-shell, .sv-app, .cf-app-shell, .ff-shell,
+  .hr-app-shell, .op-app-shell, .pm-shell, .qc-app-shell, .dashboard-page,
+  .production-page, .sa-page
+) * {
+  font-family: "Manrope", Arial, sans-serif !important;
+}
+
+:is(
+  .ad-app-shell, .md-app-shell, .sv-app, .cf-app-shell, .ff-shell,
+  .hr-app-shell, .op-app-shell, .pm-shell, .qc-app-shell, .dashboard-page,
+  .production-page, .sa-page
+) :is(h1, h2, h3, h4, h5) {
+  font-family: "Space Grotesk", "Manrope", Arial, sans-serif !important;
+  color: var(--rmg-text-strong);
+  line-height: 1.25;
+}
+
+:is(
+  .ad-app-shell, .md-app-shell, .sv-app, .cf-app-shell, .ff-shell,
+  .hr-app-shell, .op-app-shell, .pm-shell, .qc-app-shell, .dashboard-page,
+  .production-page, .sa-page
+) :is(p, label, li, dd, dt) {
+  line-height: 1.55;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Shared dark brand navbar. It intentionally stays charcoal in both themes.  */
+/* -------------------------------------------------------------------------- */
+:is(
+  .ad-topbar, .md-topbar, .sv-topbar, .cf-topbar, .ff-topbar,
+  .hr-topbar, .op-topbar, .pm-topbar, .qc-topbar, .dashboard-topbar
+) {
+  position: sticky !important;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  min-height: 76px !important;
+  height: auto !important;
+  align-items: center;
+  gap: 22px;
+  padding: 10px clamp(16px, 3.4vw, 48px) !important;
+  border: 0 !important;
+  border-bottom: 1px solid #202c3b !important;
+  border-radius: 0 !important;
+  background: #0c121c !important;
+  color: #edf2f8 !important;
+  box-shadow: 0 5px 18px rgba(5, 10, 18, .14) !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+}
+
+:is(
+  .ad-brand-lockup, .md-topbar-brand, .sv-brand, .cf-brand, .ff-brand,
+  .hr-brand, .op-brand, .pm-brand, .qc-brand, .dashboard-brand
+) {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 11px;
+  min-width: 180px;
+}
+
+:is(
+  .ad-brand-mark, .md-brand-mark, .sv-brand-mark, .cf-brand-mark,
+  .ff-brand-icon, .hr-brand-mark, .op-brand-mark, .pm-brand-icon,
+  .qc-brand-mark, .dashboard-brand-dot
+) {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid rgba(246, 191, 91, .24) !important;
+  border-radius: 11px !important;
+  background: linear-gradient(145deg, #d7a13e, #a97625) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .17);
+}
+
+/* Do not replace or hide the existing Factory/Building glyph in brand marks. */
+:is(
+  .ad-brand-mark, .md-brand-mark, .sv-brand-mark, .cf-brand-mark,
+  .ff-brand-icon, .hr-brand-mark, .op-brand-mark, .pm-brand-icon,
+  .qc-brand-mark, .dashboard-brand-dot
+) > svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  max-width: none;
+  color: inherit !important;
+  stroke: currentColor;
+}
+
+:is(
+  .ad-brand-lockup, .md-topbar-brand, .sv-brand, .cf-brand, .ff-brand,
+  .hr-brand, .op-brand, .pm-brand, .qc-brand, .dashboard-brand
+) > div:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+:is(
+  .ad-brand-lockup, .md-topbar-brand, .sv-brand, .cf-brand, .ff-brand,
+  .hr-brand, .op-brand, .pm-brand, .qc-brand, .dashboard-brand
+) strong {
+  color: #f7f9fc !important;
+  font-family: "Space Grotesk", "Manrope", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: .16em !important;
+  line-height: 1.1;
+}
+
+:is(
+  .ad-brand-lockup, .md-topbar-brand, .sv-brand, .cf-brand, .ff-brand,
+  .hr-brand, .op-brand, .pm-brand, .qc-brand, .dashboard-brand
+) span {
+  color: #a9b6c8 !important;
+  font-size: 9px !important;
+  font-weight: 750 !important;
+  letter-spacing: .13em !important;
+  line-height: 1.25;
+}
+
+/* Navigation typography and active state are the same on every workspace. */
+:is(
+  .ad-navigation, .md-main-nav, .sv-main-nav, .cf-navigation, .ff-nav,
+  .hr-navigation, .op-navigation, .pm-nav, .qc-navigation, .top-navigation
+) {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px !important;
+  background: transparent;
+}
+
+:is(
+  .ad-nav-trigger, .md-nav-trigger, .sv-nav-trigger,
+  .cf-navigation button, .ff-nav button, .hr-navigation button,
+  .op-navigation button, .pm-nav button, .qc-navigation button,
+  .top-nav-button
+) {
+  display: inline-flex;
+  min-height: 40px !important;
+  height: auto !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px !important;
+  padding: 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  border-bottom: 1px solid transparent !important;
+  background: transparent !important;
+  color: #b3c0d0 !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+:is(
+  .ad-nav-trigger, .md-nav-trigger, .sv-nav-trigger,
+  .cf-navigation button, .ff-nav button, .hr-navigation button,
+  .op-navigation button, .pm-nav button, .qc-navigation button,
+  .top-nav-button
+):hover,
+:is(
+  .ad-nav-trigger, .md-nav-trigger, .sv-nav-trigger,
+  .cf-navigation button, .ff-nav button, .hr-navigation button,
+  .op-navigation button, .pm-nav button, .qc-navigation button,
+  .top-nav-button
+).is-active,
+:is(.ad-nav-trigger, .md-nav-trigger, .sv-nav-trigger, .top-nav-button).active {
+  border-color: rgba(240, 182, 79, .25) !important;
+  background: rgba(240, 182, 79, .12) !important;
+  color: #ffd17d !important;
+  box-shadow: none !important;
+}
+
+:is(
+  .ad-nav-trigger, .md-nav-trigger, .sv-nav-trigger,
+  .cf-navigation button, .ff-nav button, .hr-navigation button,
+  .op-navigation button, .pm-nav button, .qc-navigation button,
+  .top-nav-button
+):focus-visible {
+  outline: 2px solid rgba(240, 182, 79, .8) !important;
+  outline-offset: 2px;
+}
+
+.rmg-nav-emoji {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-inline: 1px 2px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1;
+  letter-spacing: 0 !important;
+  vertical-align: -1px;
+}
+
+:is(
+  .ad-dropdown, .md-nav-dropdown, .sv-nav-dropdown,
+  .top-dropdown
+) {
+  border: 1px solid #2c3a4e !important;
+  border-radius: 12px !important;
+  background: #111c2b !important;
+  color: #e8eef6 !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .32) !important;
+}
+
+:is(.ad-dropdown, .md-nav-dropdown, .sv-nav-dropdown, .top-dropdown) button {
+  min-height: 38px;
+  border-radius: 8px;
+  color: #d3dce8 !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 12px !important;
+  text-align: left;
+}
+
+:is(.ad-dropdown, .md-nav-dropdown, .sv-nav-dropdown, .top-dropdown) button:hover,
+:is(.ad-dropdown, .md-nav-dropdown, .sv-nav-dropdown, .top-dropdown) button.is-current,
+:is(.ad-dropdown, .md-nav-dropdown, .sv-nav-dropdown, .top-dropdown) button.selected {
+  background: rgba(240, 182, 79, .13) !important;
+  color: #ffd17d !important;
+}
+
+:is(
+  .ad-account-email, .md-user-email, .sv-user-email, .cf-user-email,
+  .ff-account-email, .hr-account-email, .op-user-email, .pm-account-email,
+  .qc-user-email, .header-user-email
+) {
+  color: #b8c5d5 !important;
+  font-size: 11px !important;
+  font-weight: 600;
+}
+
+/* Content width, page rhythm and heading hierarchy. */
+:is(
+  .ad-main, .md-main-content, .sv-main, .cf-main, .ff-main,
+  .hr-main, .op-main, .pm-main, .qc-main, .dashboard-content,
+  .sa-page
+) {
+  width: min(1440px, calc(100% - 48px)) !important;
+  max-width: 1440px;
+  margin-inline: auto !important;
+  padding-top: 25px !important;
+  padding-bottom: 40px !important;
+  color: var(--rmg-text) !important;
+}
+
+:is(
+  .ad-page-heading h1, .md-page-heading h1, .sv-heading-copy h1,
+  .cf-heading-row h1, .ff-heading h1, .hr-heading-row h1,
+  .op-heading-row h1, .pm-heading h1, .qc-heading-row h1,
+  .sa-toolbar h2, .production-heading h1, .dashboard-content h1
+) {
+  margin-top: 0;
+  margin-bottom: 6px;
+  color: var(--rmg-text-strong) !important;
+  font-family: "Space Grotesk", "Manrope", Arial, sans-serif !important;
+  font-size: clamp(25px, 2.1vw, 30px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -.035em;
+  line-height: 1.2 !important;
+}
+
+:is(
+  .ad-panel-heading h2, .md-panel-heading h2, .sv-panel-heading h2,
+  .cf-panel-heading h2, .ff-panel-heading h2, .hr-panel-heading h2,
+  .op-panel-heading h2, .pm-panel-heading h2, .qc-panel-heading h2,
+  .sa-panel-heading h3, .sa-model-heading h3, .production-card-header h2
+) {
+  color: var(--rmg-text-strong) !important;
+  font-family: "Space Grotesk", "Manrope", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.3;
+}
+
+:is(
+  .ad-page-heading p, .md-page-heading p, .sv-heading-copy p,
+  .cf-heading-row p, .ff-heading p, .hr-heading-row p,
+  .op-heading-row p, .pm-heading p, .qc-heading-row p,
+  .ad-panel-heading p, .md-panel-heading p, .sv-panel-heading p,
+  .cf-panel-heading p, .ff-panel-heading p, .hr-panel-heading p,
+  .op-panel-heading p, .pm-panel-heading p, .qc-panel-heading p,
+  .sa-toolbar p, .sa-panel-heading p, .sa-model-heading p,
+  .production-heading p
+) {
+  color: var(--rmg-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55;
+}
+
+:is(
+  .ad-eyebrow, .md-eyebrow, .sv-eyebrow, .cf-eyebrow, .ff-eyebrow,
+  .hr-eyebrow, .op-eyebrow, .pm-eyebrow, .qc-eyebrow, .sa-eyebrow
+) {
+  color: var(--rmg-accent-strong) !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  letter-spacing: .14em !important;
+}
+
+:is(
+  .ad-content-topline, .md-content-topline, .md-breadcrumb,
+  .sv-live-indicator, .cf-breadcrumb, .ff-breadcrumb, .hr-breadcrumb,
+  .op-breadcrumb, .pm-breadcrumb, .qc-breadcrumb
+) {
+  color: var(--rmg-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.45;
+}
+
+/* Cards, panels, metric tiles and information surfaces. */
+:is(
+  .ad-panel, .ad-metric-card, .ad-shortcut, .md-panel, .md-metric-card,
+  .sv-panel, .sv-metric-card, .sv-line-toolbar, .sv-page-actions,
+  .sv-selected-bundle, .sv-scan-panel, .cf-panel, .cf-metric, .cf-intro-card,
+  .ff-panel, .ff-kpi, .hr-panel, .hr-kpi, .op-panel, .op-kpi,
+  .op-identity-card, .op-pay-hero, .pm-panel, .pm-kpi,
+  .qc-panel, .qc-kpi, .qc-identity-card,
+  .sa-panel, .sa-model-panel, .sa-metric-card,
+  .production-card, .production-kpi, .production-actions
+) {
+  border: 1px solid var(--rmg-border) !important;
+  border-radius: 14px !important;
+  background: var(--rmg-surface) !important;
+  color: var(--rmg-text) !important;
+  box-shadow: var(--rmg-shadow) !important;
+}
+
+:is(
+  .ad-metric-card, .md-metric-card, .sv-metric-card, .cf-metric,
+  .ff-kpi, .hr-kpi, .op-kpi, .pm-kpi, .qc-kpi, .sa-metric-card
+) {
+  min-width: 0;
+  padding: 17px 18px !important;
+}
+
+:is(
+  .ad-metric-card > strong, .md-metric-card > strong, .sv-metric-value,
+  .cf-metric strong, .ff-kpi strong, .hr-kpi > strong, .op-kpi strong,
+  .pm-kpi strong, .qc-kpi strong, .sa-metric-card > strong,
+  .production-kpi strong
+) {
+  color: var(--rmg-text-strong) !important;
+  font-family: "Space Grotesk", "Manrope", Arial, sans-serif !important;
+  font-size: 25px !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(
+  .ad-metric-card > span, .ad-metric-card > small,
+  .md-metric-label, .md-metric-note, .sv-metric-label, .sv-metric-note,
+  .cf-metric span, .ff-kpi span, .hr-kpi > span, .hr-kpi > small,
+  .op-kpi span, .pm-kpi span, .qc-kpi span,
+  .sa-metric-card > span, .sa-metric-card > small,
+  .production-kpi span, .production-kpi small
+) {
+  color: var(--rmg-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.45;
+}
+
+/* Table surfaces and readable data. */
+:is(
+  .ad-table, .md-table, .sv-table, .cf-table, .ff-table, .hr-table,
+  .op-table, .pm-table, .qc-table, .sa-table, .sa-candidate-table,
+  .line-table, .records-table, .order-table
+) {
+  width: 100%;
+  color: var(--rmg-text) !important;
+  border-collapse: collapse;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 12px !important;
+}
+
+:is(
+  .ad-table th, .md-table th, .sv-table th, .cf-table th, .ff-table th,
+  .hr-table th, .op-table th, .pm-table th, .qc-table th, .sa-table th,
+  .sa-candidate-table th, .line-table-header, .order-table-header
+) {
+  padding: 11px 12px !important;
+  border-bottom: 1px solid var(--rmg-border) !important;
+  background: var(--rmg-surface-raised) !important;
+  color: var(--rmg-muted) !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: .045em;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+}
+
+:is(
+  .ad-table td, .md-table td, .sv-table td, .cf-table td, .ff-table td,
+  .hr-table td, .op-table td, .pm-table td, .qc-table td, .sa-table td,
+  .sa-candidate-table td, .line-row, .order-row, .records-table td
+) {
+  padding: 11px 12px !important;
+  border-bottom: 1px solid var(--rmg-border-soft) !important;
+  background: transparent;
+  color: var(--rmg-text) !important;
+  font-size: 12px !important;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+:is(
+  .ad-table td strong, .md-table td strong, .sv-table td strong,
+  .cf-table td strong, .ff-table td strong, .hr-table td strong,
+  .op-table td strong, .pm-table td strong, .qc-table td strong,
+  .sa-table td strong, .sa-candidate-table td strong,
+  .ad-strong, .md-strong-cell, .sv-strong, .cf-strong, .ff-strong,
+  .hr-strong, .op-strong, .pm-strong, .qc-strong
+) {
+  color: var(--rmg-text-strong) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+:is(
+  .ad-table td small, .md-table td small, .sv-table td small,
+  .cf-table td small, .ff-table td small, .hr-table td small,
+  .op-table td small, .pm-table td small, .qc-table td small,
+  .sa-table td small, .ad-subcell, .md-table-footnote, .sv-cell-sub
+) {
+  display: block;
+  margin-top: 3px;
+  color: var(--rmg-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.45;
+}
+
+:is(
+  .ad-table tbody tr:hover, .md-table tbody tr:hover, .sv-table tbody tr:hover,
+  .cf-table tbody tr:hover, .ff-table tbody tr:hover, .hr-table tbody tr:hover,
+  .op-table tbody tr:hover, .pm-table tbody tr:hover, .qc-table tbody tr:hover,
+  .sa-table tbody tr:hover
+) {
+  background: var(--rmg-hover) !important;
+}
+
+/* Forms, search fields, selects and buttons. */
+:is(
+  .ad-search, .md-search, .sv-scan-input, .sv-field, .cf-search,
+  .ff-search, .hr-search, .hr-filter, .op-search, .pm-search,
+  .qc-search, .qc-filter, .sa-search
+) {
+  border: 1px solid var(--rmg-border) !important;
+  border-radius: 9px !important;
+  background: var(--rmg-input-bg) !important;
+  color: var(--rmg-muted) !important;
+}
+
+:is(
+  .ad-form input, .ad-form select, .ad-form textarea,
+  .md-form input, .md-form select, .md-form textarea,
+  .sv-field input, .sv-field select, .sv-field textarea,
+  .sv-line-toolbar select, .sv-scan-input input,
+  .cf-form input, .cf-form select, .cf-form textarea,
+  .ff-form input, .ff-form select, .ff-form textarea,
+  .hr-search input, .hr-filter select,
+  .op-app-shell input, .op-app-shell select, .op-app-shell textarea,
+  .pm-plan-form input, .pm-plan-form select, .pm-plan-form textarea,
+  .pm-toolbar input, .qc-form input, .qc-form select, .qc-form textarea,
+  .qc-search input, .qc-filter select,
+  .sa-search input, .sa-filters select,
+  .form-field input, .form-field select, .form-field textarea
+) {
+  min-height: 38px;
+  border: 1px solid var(--rmg-border) !important;
+  border-radius: 8px !important;
+  background: var(--rmg-input-bg) !important;
+  color: var(--rmg-text-strong) !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 12px !important;
+}
+
+:is(
+  .ad-form input, .ad-form select, .ad-form textarea,
+  .md-form input, .md-form select, .md-form textarea,
+  .sv-field input, .sv-field select, .sv-field textarea,
+  .cf-form input, .cf-form select, .cf-form textarea,
+  .ff-form input, .ff-form select, .ff-form textarea,
+  .hr-search input, .hr-filter select, .pm-plan-form input,
+  .pm-plan-form select, .pm-plan-form textarea, .qc-form input,
+  .qc-form select, .qc-form textarea, .sa-search input, .sa-filters select
+)::placeholder,
+:is(
+  .form-field input, .form-field textarea
+)::placeholder {
+  color: var(--rmg-faint) !important;
+  opacity: 1;
+}
+
+:is(
+  .ad-primary-button, .md-primary-button, .sv-primary-button,
+  .cf-primary-button, .ff-primary-button, .pm-primary,
+  .qc-primary-button, .rmg-primary-button
+) {
+  border-radius: 9px !important;
+  background: #c58b2b !important;
+  color: #fff !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+:is(
+  .ad-secondary-button, .md-secondary-button, .sv-secondary-button,
+  .cf-secondary-button, .ff-secondary-button, .pm-secondary,
+  .qc-secondary-button, .ad-icon-button, .md-icon-button,
+  .sv-icon-button, .cf-icon-button, .ff-icon-button,
+  .hr-refresh, .hr-export, .op-refresh-button, .pm-refresh,
+  .qc-refresh-button, .sa-refresh, .refresh-button
+) {
+  border: 1px solid var(--rmg-border) !important;
+  border-radius: 9px !important;
+  background: var(--rmg-surface) !important;
+  color: var(--rmg-text) !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+
+:is(
+  .ad-secondary-button, .md-secondary-button, .sv-secondary-button,
+  .cf-secondary-button, .ff-secondary-button, .pm-secondary,
+  .qc-secondary-button, .ad-icon-button, .md-icon-button,
+  .sv-icon-button, .cf-icon-button, .ff-icon-button,
+  .hr-refresh, .hr-export, .op-refresh-button, .pm-refresh,
+  .qc-refresh-button, .sa-refresh, .refresh-button
+):hover {
+  border-color: var(--rmg-accent-border) !important;
+  background: var(--rmg-hover) !important;
+  color: var(--rmg-accent-strong) !important;
+}
+
+/* Dialogs, empty states, alerts and footers. */
+:is(
+  .ad-modal, .md-modal, .sv-modal, .cf-modal, .ff-modal,
+  .qc-modal, .rmg-settings-dialog
+) {
+  border: 1px solid var(--rmg-border) !important;
+  border-radius: 16px !important;
+  background: var(--rmg-surface) !important;
+  color: var(--rmg-text) !important;
+  box-shadow: var(--rmg-shadow-raised) !important;
+}
+
+:is(
+  .ad-modal-heading, .md-modal-heading, .sv-modal-heading,
+  .cf-modal-header, .ff-modal-heading, .qc-modal-heading
+) {
+  border-color: var(--rmg-border) !important;
+}
+
+:is(
+  .ad-modal-heading h2, .md-modal-heading h2, .sv-modal-heading h2,
+  .cf-modal-header h2, .ff-modal-heading h2, .qc-modal-heading h2
+) {
+  color: var(--rmg-text-strong) !important;
+  font-size: 19px !important;
+}
+
+:is(
+  .ad-empty, .md-empty-state, .sv-empty, .cf-empty, .ff-empty,
+  .pm-empty, .qc-empty, .op-empty, .sa-empty, .sa-loading,
+  .ad-loading, .md-loading, .sv-loading, .cf-loading, .ff-loading,
+  .hr-loading, .op-loading, .pm-loading, .qc-loading
+) {
+  color: var(--rmg-muted) !important;
+  font-size: 12px !important;
+}
+
+:is(
+  .ad-footer, .md-footer, .sv-footer, .cf-footer, .ff-footer,
+  .hr-footer, .op-footer, .pm-footer, .qc-footer
+) {
+  color: var(--rmg-muted) !important;
+  font-size: 10.5px !important;
+  letter-spacing: .045em;
+}
+
+/* Semantic status colors remain consistent and intentionally distinct. */
+:is(.ad-status--success, .md-status--success, .sv-status--success,
+    .cf-status--success, .ff-status--success, .pm-status--success,
+    .hr-badge--success, .is-present, .status-running) {
+  color: #21845c !important;
+}
+:is(.ad-status--warning, .md-status--warning, .sv-status--warning,
+    .cf-status--warning, .ff-status--warning, .pm-status--warning,
+    .hr-warning, .is-late, .status-warning) {
+  color: #a8751e !important;
+}
+:is(.ad-status--danger, .md-status--danger, .sv-status--danger,
+    .cf-status--danger, .ff-status--danger, .pm-status--danger,
+    .hr-badge--danger, .is-absent) {
+  color: #c04d4d !important;
+}
+
+/* Legacy general dashboard and embedded production page follow the same theme. */
+.dashboard-page {
+  background: var(--rmg-page-bg) !important;
+  color: var(--rmg-text) !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+}
+:root[data-theme="light"] .dashboard-topbar {
+  background: #0c121c !important;
+  color: #edf2f8 !important;
+  border-color: #202c3b !important;
+}
+:root[data-theme="dark"] .dashboard-page {
+  background: var(--rmg-page-bg) !important;
+  color: var(--rmg-text) !important;
+}
+:root[data-theme="light"] .production-page,
+:root[data-theme="dark"] .production-page {
+  background: var(--rmg-page-bg) !important;
+  color: var(--rmg-text) !important;
+  font-family: "Manrope", Arial, sans-serif !important;
+}
+.production-page :is(.production-actions, .production-kpi, .production-card, .production-form-card) {
+  border-color: var(--rmg-border) !important;
+  background: var(--rmg-surface) !important;
+  color: var(--rmg-text) !important;
+  box-shadow: var(--rmg-shadow) !important;
+}
+.production-page :is(.production-heading h1, .production-card-header h2, .production-kpi strong, .line-row strong, .order-table strong) {
+  color: var(--rmg-text-strong) !important;
+}
+.production-page :is(.production-heading p, .production-kpi span, .production-kpi small, .records-table td, .line-table-header) {
+  color: var(--rmg-muted) !important;
+}
+.production-page :is(.form-field input, .form-field select, .form-field textarea) {
+  border-color: var(--rmg-border) !important;
+  background: var(--rmg-input-bg) !important;
+  color: var(--rmg-text-strong) !important;
+}
+
+/* Account settings and theme switch use the same warm gold accent. */
+:root {
+  --rmg-account-accent: #d6a044;
+}
+:root[data-theme="light"] {
+  --rmg-account-panel: #ffffff;
+  --rmg-account-panel-raised: #f7f9fc;
+  --rmg-account-border: #dfe5ec;
+  --rmg-account-text: #182638;
+  --rmg-account-muted: #68778b;
+  --rmg-account-accent: #b67b22;
+  --rmg-account-danger: #c53b43;
+}
+:root[data-theme="dark"] {
+  --rmg-account-panel: #111c2b;
+  --rmg-account-panel-raised: #172538;
+  --rmg-account-border: #2a3a50;
+  --rmg-account-text: #f4f7fb;
+  --rmg-account-muted: #a8b6c9;
+  --rmg-account-accent: #f0b64f;
+  --rmg-account-danger: #f07878;
+}
+
+/* Strong contrast for metric values and emphasized numeric cells in dark mode. */
+:root[data-theme="dark"] :is(
+  .ad-metric-card > strong, .md-metric-card > strong,
+  .sv-metric-value, .cf-metric strong, .ff-kpi strong,
+  .hr-kpi > strong, .hr-attendance-summary strong,
+  .hr-payroll-breakdown strong, .hr-payroll-total strong,
+  .op-kpi strong, .op-mini-stat strong, .pm-kpi strong,
+  .pm-quality-grid strong, .qc-kpi strong, .sa-metric-card > strong,
+  .sa-model-metrics strong, .production-kpi strong,
+  .ad-table td strong, .md-table td strong, .sv-table td strong,
+  .cf-table td strong, .ff-table td strong, .hr-table td strong,
+  .op-table td strong, .pm-table td strong, .qc-table td strong
+) {
+  color: #ffffff !important;
+}
+
+/* Responsive shared navigation and page width. */
+@media (max-width: 1100px) {
+  :is(
+    .ad-topbar, .md-topbar, .sv-topbar, .cf-topbar, .ff-topbar,
+    .hr-topbar, .op-topbar, .pm-topbar, .qc-topbar, .dashboard-topbar
+  ) {
+    gap: 12px !important;
+    padding-inline: 18px !important;
+  }
+  :is(
+    .ad-navigation, .md-main-nav, .sv-main-nav, .cf-navigation, .ff-nav,
+    .hr-navigation, .op-navigation, .pm-nav, .qc-navigation, .top-navigation
+  ) {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  :is(.ad-main, .md-main-content, .sv-main, .cf-main, .ff-main, .hr-main,
+      .op-main, .pm-main, .qc-main, .dashboard-content, .sa-page) {
+    width: calc(100% - 36px) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  :is(
+    .ad-topbar, .md-topbar, .sv-topbar, .cf-topbar, .ff-topbar,
+    .hr-topbar, .op-topbar, .pm-topbar, .qc-topbar, .dashboard-topbar
+  ) {
+    min-height: 66px !important;
+    gap: 9px !important;
+    padding: 10px 14px !important;
+  }
+  :is(
+    .ad-navigation, .md-main-nav, .sv-main-nav, .cf-navigation, .ff-nav,
+    .hr-navigation, .op-navigation, .pm-nav, .qc-navigation, .top-navigation
+  ) {
+    justify-content: flex-start;
+    gap: 4px !important;
+    padding: 3px 0;
+  }
+  :is(
+    .ad-nav-trigger, .md-nav-trigger, .sv-nav-trigger,
+    .cf-navigation button, .ff-nav button, .hr-navigation button,
+    .op-navigation button, .pm-nav button, .qc-navigation button,
+    .top-nav-button
+  ) {
+    min-height: 36px !important;
+    padding-inline: 9px !important;
+    font-size: 11.5px !important;
+  }
+  :is(.ad-main, .md-main-content, .sv-main, .cf-main, .ff-main, .hr-main,
+      .op-main, .pm-main, .qc-main, .dashboard-content, .sa-page) {
+    width: calc(100% - 24px) !important;
+    padding-top: 18px !important;
+    padding-bottom: 28px !important;
+  }
+  :is(.ad-page-heading h1, .md-page-heading h1, .sv-heading-copy h1,
+      .cf-heading-row h1, .ff-heading h1, .hr-heading-row h1,
+      .op-heading-row h1, .pm-heading h1, .qc-heading-row h1,
+      .production-heading h1) {
+    font-size: 24px !important;
+  }
+  :is(.ad-metric-grid, .md-metric-grid, .sv-metric-grid, .cf-metric-grid,
+      .ff-kpi-grid, .hr-kpi-grid, .op-kpi-grid, .pm-kpi-grid, .qc-kpi-grid,
+      .sa-metric-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  :is(.ad-metric-grid, .md-metric-grid, .sv-metric-grid, .cf-metric-grid,
+      .ff-kpi-grid, .hr-kpi-grid, .op-kpi-grid, .pm-kpi-grid, .qc-kpi-grid,
+      .sa-metric-grid) {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  :is(.ad-metric-card, .md-metric-card, .sv-metric-card, .cf-metric,
+      .ff-kpi, .hr-kpi, .op-kpi, .pm-kpi, .qc-kpi, .sa-metric-card) {
+    padding: 12px !important;
+  }
+}
+
+/* Subtle theme transitions without animating chart/table contents. */
+:is(
+  .ad-app-shell, .md-app-shell, .sv-app, .cf-app-shell, .ff-shell,
+  .hr-app-shell, .op-app-shell, .pm-shell, .qc-app-shell,
+  .dashboard-page, .production-page, .sa-page
+) {
+  transition: background-color .18s ease, color .18s ease;
+}
+
+
+/* Secondary information blocks and list rows share the same theme surfaces. */
+:is(
+  .ad-list-row, .ad-person-icon, .md-compact-row, .md-workflow-step,
+  .sv-order-row, .sv-quality-mini, .sv-scan-meta > div,
+  .cf-intro-card, .cf-intro-chip, .cf-list-row, .cf-note, .cf-attachment,
+  .ff-list-row, .ff-event-row, .ff-empty > div,
+  .hr-date-pill, .hr-mini-stat,
+  .op-identity-card, .op-mini-stat, .op-summary-line, .op-pay-change,
+  .pm-line-row, .pm-order-row, .pm-style-chip, .pm-count-pill,
+  .qc-identity-card, .qc-review-guide, .qc-review-pill, .qc-line-row,
+  .sa-count, .sa-model-meta, .sa-model-metrics > div,
+  .sa-insight-row > div, .sa-model-empty, .sa-feature-row > div
+) {
+  border-color: var(--rmg-border) !important;
+  color: var(--rmg-text) !important;
+}
+
+:is(
+  .ad-list-row, .md-compact-row, .sv-order-row, .sv-quality-mini,
+  .sv-scan-meta > div, .cf-list-row, .ff-list-row, .ff-event-row,
+  .pm-line-row, .pm-order-row, .qc-line-row, .sa-insight-row > div
+) {
+  background: var(--rmg-surface) !important;
+}
+
+:is(
+  .cf-intro-card, .cf-note, .cf-attachment, .hr-date-pill,
+  .op-mini-stat, .op-summary-line, .op-pay-change,
+  .pm-style-chip, .pm-count-pill, .qc-review-guide, .qc-review-pill,
+  .sa-count, .sa-model-meta, .sa-model-empty
+) {
+  background: var(--rmg-surface-raised) !important;
+}
+
+:is(
+  .ad-list-copy span, .md-compact-copy span, .md-workflow-step span,
+  .sv-order-row span, .sv-quality-mini span, .sv-quality-mini small,
+  .cf-list-copy span, .ff-list-row span, .ff-event-row span,
+  .op-identity-meta span, .op-summary-line span, .pm-line-copy span,
+  .pm-order-row span, .qc-identity-meta span, .qc-line-row span,
+  .sa-feature-row, .sa-feature-row small, .sa-insight-row span,
+  .sa-insight-row small
+) {
+  color: var(--rmg-muted) !important;
+  font-size: 12px !important;
+}
+
+:is(
+  .ad-list-copy strong, .md-compact-copy strong, .sv-order-row strong,
+  .sv-quality-mini strong, .cf-list-copy strong, .ff-list-row strong,
+  .ff-event-row strong, .op-identity-main strong, .pm-line-copy strong,
+  .pm-order-row strong, .qc-identity-copy strong, .sa-insight-row strong
+) {
+  color: var(--rmg-text-strong) !important;
+  font-size: 13px !important;
+}
+
+:is(
+  .cf-intro-card, .op-pay-hero, .hr-payroll-total, .pm-notice,
+  .qc-alert, .ad-note, .md-info-banner, .md-inline-note,
+  .sv-database-alert, .sv-modal-note, .sa-intro-note, .sa-model-warning
+) {
+  color: var(--rmg-text) !important;
+  border-color: var(--rmg-border) !important;
+}
+
+:root[data-theme="dark"] :is(
+  .cf-intro-card, .op-pay-hero, .hr-payroll-total,
+  .pm-notice, .qc-alert, .ad-note, .md-info-banner,
+  .md-inline-note, .sv-database-alert, .sv-modal-note,
+  .sa-intro-note, .sa-model-warning
+) {
+  background: var(--rmg-surface-raised) !important;
+  color: var(--rmg-text) !important;
+}
+
+:root[data-theme="light"] :is(
+  .cf-intro-card, .op-pay-hero, .hr-payroll-total,
+  .pm-notice, .qc-alert, .ad-note, .md-info-banner,
+  .md-inline-note, .sv-database-alert, .sv-modal-note,
+  .sa-intro-note, .sa-model-warning
+) {
+  background: var(--rmg-surface) !important;
+  color: var(--rmg-text) !important;
+}
+
+/* Keep alert and status chips semantically colored, with readable backgrounds. */
+:is(.ad-status--success, .md-status--success, .sv-status--success,
+    .cf-status--success, .ff-status--success, .pm-status--success,
+    .hr-badge--success, .op-decision--increase, .qc-result--pass) {
+  background: rgba(42, 157, 106, .12) !important;
+  color: #25885f !important;
+}
+:is(.ad-status--warning, .md-status--warning, .sv-status--warning,
+    .cf-status--warning, .ff-status--warning, .pm-status--warning,
+    .hr-warning, .qc-result--hold, .qc-result--rework) {
+  background: rgba(210, 151, 53, .14) !important;
+  color: #a8751e !important;
+}
+:is(.ad-status--danger, .md-status--danger, .sv-status--danger,
+    .cf-status--danger, .ff-status--danger, .pm-status--danger,
+    .hr-badge--danger, .op-decision--no-increment, .qc-result--fail) {
+  background: rgba(197, 77, 77, .12) !important;
+  color: #c04d4d !important;
+}
+:root[data-theme="dark"] :is(
+  .ad-status--success, .md-status--success, .sv-status--success,
+  .cf-status--success, .ff-status--success, .pm-status--success,
+  .hr-badge--success, .op-decision--increase, .qc-result--pass
+) { color: #85ddb2 !important; }
+:root[data-theme="dark"] :is(
+  .ad-status--warning, .md-status--warning, .sv-status--warning,
+  .cf-status--warning, .ff-status--warning, .pm-status--warning,
+  .hr-warning, .qc-result--hold, .qc-result--rework
+) { color: #f2c77c !important; }
+:root[data-theme="dark"] :is(
+  .ad-status--danger, .md-status--danger, .sv-status--danger,
+  .cf-status--danger, .ff-status--danger, .pm-status--danger,
+  .hr-badge--danger, .op-decision--no-increment, .qc-result--fail
+) { color: #f09a9a !important; }
+
+/* All workspace theme controls use the RMGFlow warm-gold brand accent. */
+.rmg-theme-switch {
+  background: #806027 !important;
+}
+.rmg-theme-switch.is-light {
+  background: #c48a2b !important;
+}
+:root[data-theme="light"] .dropdown-option.selected {
+  background: var(--rmg-accent-soft) !important;
+  color: var(--rmg-accent-strong) !important;
+}
+:root[data-theme="light"] .refresh-button {
+  color: var(--rmg-accent-strong) !important;
+}
+
+/* Admin dashboard: keep responsibility shortcut text readable in dark mode.
+   The legacy AdminDashboard.css assigns fixed light-theme colors to these labels. */
+:root[data-theme="dark"] .ad-app-shell .ad-shortcut strong {
+  color: #f4f7fb !important;
+}
+
+:root[data-theme="dark"] .ad-app-shell .ad-shortcut small {
+  color: #b7c4d6 !important;
+}
+
+:root[data-theme="dark"] .ad-app-shell .ad-shortcut > svg {
+  color: #b7c4d6 !important;
+}
+
+:root[data-theme="dark"] .ad-app-shell .ad-shortcut:hover {
+  background: var(--rmg-hover) !important;
+  border-color: var(--rmg-accent-border) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Authentication is an intentionally dark, standalone experience.           */
+/* Keep it dark even when a signed-in workspace last used light mode.         */
+/* -------------------------------------------------------------------------- */
+.auth-page,
+.auth-loading-screen {
+  color-scheme: dark !important;
+  background-color: #070a0f !important;
+  color: #e8edf5 !important;
+}
+
+.auth-page {
+  background:
+    radial-gradient(circle at 78% 15%, rgba(255, 173, 0, 0.045), transparent 28%),
+    #070a0f !important;
+}
+
+.auth-page .auth-panel {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 173, 0, 0.035), transparent 35%),
+    #080b11 !important;
+  color: #e8edf5 !important;
+}
+
+.auth-page .input-wrap {
+  border-color: #263548 !important;
+  background: #0b111a !important;
+  color: #8da0b6 !important;
+  color-scheme: dark !important;
+}
+
+.auth-page .input-wrap:focus-within {
+  border-color: #b88728 !important;
+  background: #0b111a !important;
+  box-shadow: 0 0 0 3px rgba(255, 173, 0, 0.07) !important;
+}
+
+.auth-page .input-wrap input,
+.auth-page .input-wrap select,
+.auth-page .input-wrap textarea {
+  border: 0 !important;
+  outline: 0 !important;
+  background-color: transparent !important;
+  color: #e0e7f0 !important;
+  color-scheme: dark !important;
+  -webkit-text-fill-color: #e0e7f0 !important;
+}
+
+.auth-page .input-wrap input::placeholder {
+  color: #71839a !important;
+  opacity: 1;
+  -webkit-text-fill-color: #71839a !important;
+}
+
+.auth-page .input-wrap input:-webkit-autofill,
+.auth-page .input-wrap input:-webkit-autofill:hover,
+.auth-page .input-wrap input:-webkit-autofill:focus,
+.auth-page .input-wrap input:-webkit-autofill:active {
+  border: 0 !important;
+  -webkit-text-fill-color: #e0e7f0 !important;
+  -webkit-box-shadow: 0 0 0 1000px #0b111a inset !important;
+  box-shadow: 0 0 0 1000px #0b111a inset !important;
+  caret-color: #e0e7f0;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.auth-page .input-wrap select option {
+  background: #0b111a !important;
+  color: #e0e7f0 !important;
+}
+
+.auth-page .demo-login-panel {
+  color-scheme: dark !important;
+}

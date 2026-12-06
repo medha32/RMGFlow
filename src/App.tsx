@@ -23,10 +23,18 @@ import {
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "./lib/supabase";
+import { DEMO_ACCOUNT_EMAILS } from "./demoAccountEmails";
 import Dashboard from "./pages/Dashboard";
 import MerchandiserDashboard from "./pages/MerchandiserDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import SupervisorDashboard from "./pages/SupervisorDashboard";
+import OperatorDashboard from "./pages/OperatorDashboard";
+import QCInspectorDashboard from "./pages/QCInspectorDashboard";
+import CFandDashboard from "./pages/CFandDashboard";
+import HRPayrollDashboard from "./pages/HRPayrollDashboard";
+import ProductionManagerDashboard from "./pages/ProductionManagerDashboard";
+import FreightForwarderDashboard from "./pages/FreightForwarderDashboard";
+import CustomsAuthorityDashboard from "./pages/CustomsAuthorityDashboard";
 import "./App.css";
 
 /**
@@ -42,7 +50,8 @@ type AppRole =
   | "hr"
   | "operator"
   | "freight_forwarder"
-  | "c_and_f_agent";
+  | "c_and_f_agent"
+  | "customs_authority";
 
 type Profile = {
   id: string;
@@ -62,6 +71,7 @@ const ROLE_OPTIONS: Array<{ value: Exclude<AppRole, "admin">; label: string }> =
   { value: "operator", label: "Operator / Worker" },
   { value: "freight_forwarder", label: "Freight Forwarder" },
   { value: "c_and_f_agent", label: "C&F Agent" },
+  { value: "customs_authority", label: "Customs Authority (Demo)" },
 ];
 
 const ROLE_LABELS: Record<AppRole, string> = {
@@ -74,7 +84,22 @@ const ROLE_LABELS: Record<AppRole, string> = {
   operator: "Operator / Worker",
   freight_forwarder: "Freight Forwarder",
   c_and_f_agent: "C&F Agent",
+  customs_authority: "Customs Authority (Demo)",
 };
+
+// Local-only quick access to the 300 accounts created by scripts/seed-demo-accounts.mjs.
+// This helper is shown only while running Vite in development mode.
+const DEMO_ACCOUNT_GROUPS = [
+  { value: "supervisor", label: "Supervisor", accountPrefix: "SUP", passwordCode: "SUP", count: 20 },
+  { value: "operator", label: "Operator / Worker", accountPrefix: "WRK", passwordCode: "WRK", count: 270 },
+  { value: "production_manager", label: "Production Manager", accountPrefix: "PM", passwordCode: "PM", count: 3 },
+  { value: "qc_inspector", label: "QC Inspector", accountPrefix: "QC", passwordCode: "QC", count: 2 },
+  { value: "merchandiser", label: "Merchandiser", accountPrefix: "MER", passwordCode: "MER", count: 2 },
+  { value: "hr", label: "HR / Payroll", accountPrefix: "HR", passwordCode: "HR", count: 1 },
+  { value: "freight_forwarder", label: "Freight Forwarder", accountPrefix: "FF", passwordCode: "FF", count: 1 },
+  { value: "c_and_f_agent", label: "C&F Agent", accountPrefix: "CF", passwordCode: "CF", count: 1 },
+  { value: "customs_authority", label: "Customs Authority (Demo)", accountPrefix: "CUS", passwordCode: "CUS", count: 1 },
+] as const;
 
 const FLOW_STEPS = [
   {
@@ -143,6 +168,8 @@ function App() {
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [demoRole, setDemoRole] = useState<string>("supervisor");
+  const [demoAccountNumber, setDemoAccountNumber] = useState("1");
 
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -203,9 +230,7 @@ function App() {
     if (!authReady) return;
 
     if (!session?.user.id) {
-      setProfile(null);
-      setProfileError("");
-      setProfileLoading(false);
+      // Initial state and the SIGNED_OUT auth event already clear profile data.
       return;
     }
 
@@ -325,6 +350,36 @@ function App() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleFillDemoAccount = () => {
+    const group = DEMO_ACCOUNT_GROUPS.find((item) => item.value === demoRole);
+    if (!group) return;
+
+    const parsedNumber = Number.parseInt(demoAccountNumber, 10);
+    const accountNumber = Number.isFinite(parsedNumber)
+      ? Math.min(group.count, Math.max(1, parsedNumber))
+      : 1;
+    const paddedNumber = String(accountNumber).padStart(3, "0");
+    const accountCode = `${group.accountPrefix}${paddedNumber}`;
+    const demoEmail = DEMO_ACCOUNT_EMAILS[accountCode];
+
+    if (!demoEmail) {
+      setError("That demo account was not found. Check data/demo_accounts.csv and run npm run seed:demo.");
+      return;
+    }
+
+    setIsRegistering(false);
+    setEmail(demoEmail);
+    setPassword(`RmgDemo!${group.passwordCode}${paddedNumber}`);
+    setShowPassword(false);
+    setError("");
+    setProfileError("");
+    setNotice(
+      demoRole === "customs_authority"
+        ? "Demo credentials filled. "
+        : "Demo credentials filled."
+    );
   };
 
   const handleForgotPassword = async () => {
@@ -578,8 +633,31 @@ function App() {
     if (profile.role === "merchandiser") {
       return (
         <MerchandiserDashboard
+          userId={session.user.id}
           userEmail={session.user.email ?? email}
           userName={profile.full_name ?? undefined}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "production_manager") {
+      return (
+        <ProductionManagerDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "freight_forwarder") {
+      return (
+        <FreightForwarderDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
           onLogout={() => void handleLogout()}
         />
       );
@@ -596,10 +674,67 @@ function App() {
       );
     }
 
+    if (profile.role === "qc_inspector") {
+      return (
+        <QCInspectorDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "operator") {
+      return (
+        <OperatorDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "c_and_f_agent") {
+      return (
+        <CFandDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "customs_authority") {
+      return (
+        <CustomsAuthorityDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
+    if (profile.role === "hr") {
+      return (
+        <HRPayrollDashboard
+          userEmail={session.user.email ?? email}
+          userName={profile.full_name ?? undefined}
+          userId={session.user.id}
+          onLogout={() => void handleLogout()}
+        />
+      );
+    }
+
     return (
       <Dashboard
         userEmail={session.user.email ?? email}
         userRole={profile.role}
+        userId={session.user.id}
+        userName={profile.full_name ?? undefined}
         onLogout={() => void handleLogout()}
       />
     );
@@ -675,7 +810,7 @@ function App() {
             <h2>{isRegistering ? "Create your account" : "Welcome back"}</h2>
             <p>
               {isRegistering
-                ? "Request access using your factory or logistics position."
+                ? "Request access using your assigned RMGFlow workspace role."
                 : "Sign in to access your RMGFlow operations workspace."}
             </p>
           </div>
@@ -718,7 +853,7 @@ function App() {
                   </select>
                 </div>
                 <p className="field-hint">
-                  Your position is a request. An administrator must verify and approve it.
+                  Your requested role must be verified and approved by an administrator before access is granted.
                 </p>
               </>
             )}
@@ -799,6 +934,64 @@ function App() {
                 {isRegistering ? "SIGN IN" : "REQUEST AN ACCOUNT"}
               </button>
             </div>
+
+            {!isRegistering && import.meta.env.DEV && (
+              <section className="demo-login-panel" aria-label="Demo account quick login">
+                <div className="demo-login-heading">
+                  <span className="demo-login-icon"><Users size={18} /></span>
+                  <div className="demo-login-title">
+                    <div className="demo-login-title-row">
+                      <strong>DEMO ACCOUNT QUICK LOGIN</strong>
+                      <span className="demo-dev-tag">LOCAL DEV</span>
+                    </div>
+                    <span>Choose a seeded role and account to fill the sign-in fields.</span>
+                  </div>
+                </div>
+
+                <div className="demo-login-controls">
+                  <label className="demo-control demo-role-control">
+                    <span className="demo-control-label">
+                      ACCOUNT ROLE
+                      <small>{DEMO_ACCOUNT_GROUPS.find((group) => group.value === demoRole)?.count ?? 1} seeded</small>
+                    </span>
+                    <span className="demo-role-select-wrap">
+                      <select
+                        value={demoRole}
+                        onChange={(event) => { setDemoRole(event.target.value); setDemoAccountNumber("1"); }}
+                      >
+                        {DEMO_ACCOUNT_GROUPS.map((group) => (
+                          <option key={group.value} value={group.value}>{group.label} ({group.count})</option>
+                        ))}
+                      </select>
+                    </span>
+                  </label>
+
+                  <label className="demo-control demo-number-control">
+                    <span className="demo-control-label">ACCOUNT NO.</span>
+                    <span className="demo-number-input">
+                      <span aria-hidden="true">#</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max={DEMO_ACCOUNT_GROUPS.find((group) => group.value === demoRole)?.count ?? 1}
+                        value={demoAccountNumber}
+                        onChange={(event) => setDemoAccountNumber(event.target.value)}
+                      />
+                    </span>
+                  </label>
+                </div>
+
+                <button className="demo-login-button" type="button" onClick={handleFillDemoAccount}>
+                  <span>Fill sign-in credentials</span>
+                  <ArrowRight size={16} />
+                </button>
+
+                <div className="demo-security-note">
+                  <ShieldCheck size={14} />
+                  <span>Development only. Seed standard demo users with <code>npm run seed:demo</code>; create the separate Customs Authority demo user with <code>npm run seed:customs-authority</code>. This helper is hidden from production builds.</span>
+                </div>
+              </section>
+            )}
           </form>
 
           <div className="auth-security-note">
