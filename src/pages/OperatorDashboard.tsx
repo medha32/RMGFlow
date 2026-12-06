@@ -282,7 +282,7 @@ function OperatorDashboard({ userId, userEmail, userName, onLogout }: OperatorDa
     { id: "overview", label: "Overview"},
     { id: "production", label: "My production"},
     { id: "skills", label: "Skills & quality"},
-    { id: "pay", label: "Pay & incentives"}
+    { id: "pay", label: "Pay & incentives"},
   ];
 
   return (
@@ -300,6 +300,7 @@ function OperatorDashboard({ userId, userEmail, userName, onLogout }: OperatorDa
               className={activeTab === tab.id ? "is-active" : ""}
               onClick={() => setActiveTab(tab.id)}
             >
+              <span className="rmg-nav-emoji"></span>{tab.label}
             </button>
           ))}
         </nav>
