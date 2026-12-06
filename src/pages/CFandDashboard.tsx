@@ -414,11 +414,11 @@ function CFandDashboard({ userId, userEmail, userName, onLogout }: CFandDashboar
     }
   };
 
-  const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode; emoji: string }> = [
-    { key: "overview", label: "Overview", icon: <Landmark size={15} />, emoji: "📊" },
-    { key: "cases", label: "Customs cases", icon: <ClipboardCheck size={15} />, emoji: "🛃" },
-    { key: "documents", label: "Documents", icon: <FileSearch size={15} />, emoji: "📄" },
-    { key: "activity", label: "Activity history", icon: <History size={15} />, emoji: "🕘" },
+  const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode}> = [
+    { key: "overview", label: "Overview", icon: <Landmark size={15} />},
+    { key: "cases", label: "Customs cases", icon: <ClipboardCheck size={15} />},
+    { key: "documents", label: "Documents", icon: <FileSearch size={15} />},
+    { key: "activity", label: "Activity history", icon: <History size={15} />},
   ];
 
   const pageTitle: Record<TabKey, { title: string; subtitle: string }> = {
@@ -541,7 +541,7 @@ function CFandDashboard({ userId, userEmail, userName, onLogout }: CFandDashboar
           <div><strong>RMGFLOW</strong><span>C&amp;F AGENT WORKSPACE</span></div>
         </div>
         <nav className="cf-navigation" aria-label="C&F navigation">
-          {tabs.map((tab) => <button key={tab.key} type="button" className={activeTab === tab.key ? "is-active" : ""} onClick={() => { setActiveTab(tab.key); setSearch(""); setPageError(""); setSuccess(""); }}>{tab.icon}<span className="rmg-nav-emoji">{tab.emoji}</span>{tab.label}</button>)}
+          {tabs.map((tab) => <button key={tab.key} type="button" className={activeTab === tab.key ? "is-active" : ""} onClick={() => { setActiveTab(tab.key); setSearch(""); setPageError(""); setSuccess(""); }}>{tab.icon}<span className="rmg-nav-emoji"></span>{tab.label}</button>)}
         </nav>
         <div className="cf-topbar-actions">
           <span className="cf-user-email">{userEmail}</span>
