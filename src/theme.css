@@ -1400,3 +1400,203 @@ textarea {
 .sv-app .sv-quality-mini > div > small {
   color: var(--rmg-muted) !important;
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* Word-requested refinements: Merchandiser contrast, Customs history icon,   */
+/* and Supervisor downtime / bundle lookup alignment.                         */
+/* -------------------------------------------------------------------------- */
+
+/* Merchandiser metric values were rendered with a fixed dark text color that
+   disappears against the dark workspace cards. Keep the values theme-aware. */
+:root[data-theme="dark"] .md-app-shell .md-metric-value {
+  color: var(--rmg-text-strong) !important;
+  -webkit-text-fill-color: var(--rmg-text-strong) !important;
+  opacity: 1 !important;
+}
+
+/* Give the authority-history icon a dedicated, vertically centered column.
+   The title/details stay together and the decision status stays right-aligned. */
+.ca-shell .ca-history-row {
+  display: grid !important;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center !important;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.ca-shell .ca-history-icon {
+  display: grid !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px;
+  align-self: center !important;
+  justify-self: center;
+  place-items: center !important;
+  line-height: 0;
+  box-sizing: border-box;
+}
+
+.ca-shell .ca-history-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.ca-shell .ca-history-row > div {
+  min-width: 0;
+  align-self: center;
+}
+
+.ca-shell .ca-history-row > .ff-status {
+  justify-self: end;
+  align-self: center;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Supervisor downtime form: equal-width columns and identical control sizing
+   prevent selects and date inputs from drifting or overflowing their column. */
+.sv-app .sv-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sv-app .sv-form-grid > .sv-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sv-app .sv-form-grid > .sv-field > span {
+  display: block;
+  min-height: 13px;
+  line-height: 1.35;
+}
+
+.sv-app .sv-form-grid .sv-field :is(select, input) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 11px;
+  box-sizing: border-box;
+  line-height: 1.35;
+}
+
+.sv-app .sv-form-grid .sv-field textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  margin: 0;
+  padding: 10px 11px;
+  box-sizing: border-box;
+  line-height: 1.45;
+}
+
+.sv-app .sv-form-grid .sv-field--wide {
+  grid-column: 1 / -1;
+}
+
+/* Bundle QR lookup: use a stable icon / input / button grid instead of flex
+   sizing based on the browser's intrinsic input width. */
+.sv-app .sv-scan-form {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sv-app .sv-scan-input {
+  display: grid !important;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center !important;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: 7px 8px 7px 13px !important;
+  box-sizing: border-box;
+}
+
+.sv-app .sv-scan-input > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  align-self: center;
+  justify-self: center;
+  flex: 0 0 auto;
+}
+
+.sv-app .sv-scan-input input {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  height: 42px !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  box-sizing: border-box;
+  line-height: 1.35;
+}
+
+.sv-app .sv-scan-input .sv-primary-button {
+  display: inline-flex;
+  min-width: 122px;
+  min-height: 42px;
+  height: 42px;
+  margin: 0;
+  align-self: center;
+  justify-self: end;
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .sv-app .sv-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sv-app .sv-form-grid .sv-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .sv-app .sv-scan-input {
+    grid-template-columns: 22px minmax(0, 1fr);
+    padding: 9px !important;
+  }
+
+  .sv-app .sv-scan-input .sv-primary-button {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+
+  .ca-shell .ca-history-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-items: start !important;
+  }
+
+  .ca-shell .ca-history-row > div {
+    align-self: start;
+  }
+
+  .ca-shell .ca-history-row > .ff-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
