@@ -14,3 +14,96 @@
 @media(max-width:1180px){.pm-topbar{padding:0 18px;gap:13px}.pm-brand{min-width:175px}.pm-nav button{padding:0 9px;font-size:10px}.pm-main{width:calc(100% - 36px)}.pm-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.pm-topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:10px 13px;gap:9px}.pm-brand{min-width:0;flex:1}.pm-mobile-menu{display:flex;order:2}.pm-nav{order:4;flex-basis:100%;display:flex;padding:8px 0 2px;background:#0c121c}.pm-nav button{height:34px;flex:0 0 auto}.pm-account{order:3}.pm-account-email{display:none!important}.pm-main{width:calc(100% - 24px);padding-top:15px}.pm-heading{align-items:flex-start;flex-direction:column;margin:17px 0 14px}.pm-heading h1{font-size:23px}.pm-live{font-size:8px}.pm-kpi-grid{gap:9px}.pm-kpi{padding:13px;min-height:128px}.pm-kpi>strong{font-size:21px}.pm-two-col{grid-template-columns:1fr}.pm-panel{padding:14px}.pm-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-footer{flex-direction:column}.pm-toolbar{flex-wrap:wrap}.pm-search{flex-basis:100%}.pm-plan-form label:first-of-type{margin-bottom:9px}}
 @media(max-width:420px){.pm-kpi-grid{grid-template-columns:1fr 1fr}.pm-form-grid{grid-template-columns:1fr}.pm-row-actions{max-width:135px}.pm-order-row{align-items:flex-start}.pm-quality-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Production Manager interaction, search alignment, and accessible dark allocation form */
+.pm-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+.pm-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  gap: 9px;
+}
+.pm-search > svg { flex: 0 0 auto; }
+.pm-search input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+}
+.pm-toolbar > select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  font-size: 11px;
+}
+.pm-search:focus-within,
+.pm-toolbar > select:focus-visible {
+  border-color: #c99436;
+  outline: 3px solid rgb(201 148 54 / 16%);
+  outline-offset: 1px;
+}
+.pm-plan-form {
+  box-sizing: border-box;
+  width: 100%;
+}
+.pm-plan-form label { min-width: 0; }
+.pm-plan-form input,
+.pm-plan-form select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+.pm-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pm-form-grid > label { min-width: 0; }
+.pm-primary:disabled { opacity: .65; cursor: wait; }
+
+:root[data-theme="dark"] .pm-plan-form {
+  background: #192a40 !important;
+  border-color: #3a506b !important;
+  color: #e9f0f8;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+}
+:root[data-theme="dark"] .pm-form-heading { color: #f0f5fb !important; }
+:root[data-theme="dark"] .pm-plan-form label { color: #b9c8d9 !important; }
+:root[data-theme="dark"] .pm-plan-form input,
+:root[data-theme="dark"] .pm-plan-form select {
+  background: #0f1d30 !important;
+  border-color: #3a506b !important;
+  color: #f4f7fb !important;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .pm-plan-form input::placeholder { color: #8fa2b8; }
+:root[data-theme="dark"] .pm-plan-form input:focus,
+:root[data-theme="dark"] .pm-plan-form select:focus {
+  border-color: #d3a24a !important;
+  outline: 3px solid rgb(211 162 74 / 18%);
+  outline-offset: 1px;
+}
+:root[data-theme="dark"] .pm-icon-close { color: #b9c8d9; }
+:root[data-theme="dark"] .pm-icon-close:hover { background: #263b55; color: #fff; }
+:root[data-theme="dark"] .pm-toolbar > select { color-scheme: dark; }
+
+@media (max-width: 760px) {
+  .pm-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .pm-toolbar > select { width: 100%; }
+  .pm-search { width: 100%; min-width: 0; }
+}
+@media (max-width: 560px) {
+  .pm-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .pm-toolbar { gap: 8px; }
+  .pm-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .pm-form-actions { flex-wrap: wrap; }
+  .pm-form-actions button { flex: 1 1 130px; }
+}
