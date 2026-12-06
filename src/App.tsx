@@ -155,7 +155,15 @@ const FLOW_STEPS = [
 function isKnownRole(value: string): value is AppRole {
   return Object.prototype.hasOwnProperty.call(ROLE_LABELS, value);
 }
+function getAuthRedirectUrl(): string {
+  const productionUrl = import.meta.env.VITE_APP_URL?.trim();
 
+  const redirectBase = import.meta.env.DEV
+    ? window.location.origin
+    : productionUrl || window.location.origin;
+
+  return new URL("/", redirectBase).toString();
+}
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -207,10 +215,13 @@ function App() {
       setError("");
 
       if (event === "PASSWORD_RECOVERY") {
-        setIsRecoveryMode(true);
-        setNotice("Choose a new password for your account.");
-      }
-
+  setIsRegistering(false);
+  setIsRecoveryMode(true);
+  setNewPassword("");
+  setConfirmPassword("");
+  setError("");
+  setNotice("Choose a new password for your account.");
+}
       if (event === "SIGNED_OUT") {
         setProfile(null);
         setIsRecoveryMode(false);
@@ -309,7 +320,7 @@ function App() {
               name: name.trim(),
               requested_role: selectedRole,
             },
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: getAuthRedirectUrl(),
           },
         });
 
@@ -383,39 +394,43 @@ function App() {
   };
 
   const handleForgotPassword = async () => {
-    clearMessages();
-    const cleanEmail = email.trim().toLowerCase();
+  clearMessages();
 
-    if (!cleanEmail) {
-      setError("Enter your email address first, then select Forgot password.");
+  const cleanEmail = email.trim().toLowerCase();
+
+  if (!cleanEmail) {
+    setError("Enter your email address first, then select Forgot password.");
+    return;
+  }
+
+  setBusy(true);
+
+  try {
+    const redirectTo = getAuthRedirectUrl();
+
+    const { error: resetError } =
+      await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo,
+      });
+
+    if (resetError) {
+      setError(`Password reset failed: ${resetError.message}`);
       return;
     }
 
-    setBusy(true);
-
-    try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-        cleanEmail,
-        { redirectTo: window.location.origin }
-      );
-
-      if (resetError) {
-        setError(resetError.message);
-      } else {
-        setNotice(
-          "If an account exists for this email, a password reset link will be sent. Check your inbox."
-        );
-      }
-    } catch (unexpectedError) {
-      setError(
-        unexpectedError instanceof Error
-          ? unexpectedError.message
-          : "Unable to request a password reset. Please try again."
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
+    setNotice(
+      "If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder."
+    );
+  } catch (unexpectedError) {
+    setError(
+      unexpectedError instanceof Error
+        ? unexpectedError.message
+        : "Unable to request a password reset. Please try again."
+    );
+  } finally {
+    setBusy(false);
+  }
+};
 
   const handlePasswordUpdate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
