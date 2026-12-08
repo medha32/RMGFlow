@@ -273,7 +273,7 @@ export default function SupervisorAnalytics() {
       ) : (
         <>
           <div className="sa-metric-grid">
-            <MetricCard icon={<Users size={18} />} label="SUPERVISORS" value={number(summaries.length)} note="Synthetic supervisor directory" />
+            <MetricCard icon={<Users size={18} />} label="SUPERVISORS" value={number(summaries.length)} note="Supervisor directory" />
             <MetricCard icon={<Users size={18} />} label="TEAM MEMBERS" value={number(totals.workers)} note="Distinct workers across supervisor teams" />
             <MetricCard icon={<CheckCircle2 size={18} />} label="TASKS COMPLETED" value={number(totals.completed)} note={`${number(totals.assigned)} assigned in total`} />
             <MetricCard icon={<Target size={18} />} label="ON-TIME COMPLETION" value={pct(totals.onTimeRate)} note={`${number(totals.onTime)} completed on time`} />
