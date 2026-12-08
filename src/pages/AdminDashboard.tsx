@@ -696,8 +696,8 @@ function AdminDashboard({ userEmail, userName, userId, onLogout }: AdminDashboar
             {openMenu === "control" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("overview")}>Overview</button><button type="button" onClick={() => goTo("approvals")}>Account requests <span>{pendingProfiles.length}</span></button><button type="button" onClick={() => goTo("users")}>Users</button><button type="button" onClick={() => goTo("buyers")}><span className="rmg-nav-emoji">🏷️</span>Buyers</button><button type="button" onClick={() => goTo("supervisor-performance")}>Supervisor performance</button></div>}
           </div>
           <div className="ad-nav-group">
-            <button className={`ad-nav-trigger ${["orders", "shipments", "documents"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "logistics" ? null : "logistics")}><Truck size={16} /> <span className="rmg-nav-emoji">🚚</span>Logistics <ChevronDown size={14} /></button>
-            {openMenu === "logistics" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("orders")}><span className="rmg-nav-emoji">📋</span>Purchase Orders</button><button type="button" onClick={() => goTo("shipments")}><span className="rmg-nav-emoji">🚢</span>Shipments</button><button type="button" onClick={() => goTo("documents")}><span className="rmg-nav-emoji">📄</span>Documents</button></div>}
+            <button className={`ad-nav-trigger ${["orders", "shipments", "documents"].includes(activePage) ? "is-active" : ""}`} type="button" onClick={() => setOpenMenu(openMenu === "logistics" ? null : "logistics")}><Truck size={16} />Logistics <ChevronDown size={14} /></button>
+            {openMenu === "logistics" && <div className="ad-dropdown"><button type="button" onClick={() => goTo("orders")}>Purchase Orders</button><button type="button" onClick={() => goTo("shipments")}>Shipments</button><button type="button" onClick={() => goTo("documents")}>Documents</button></div>}
           </div>
         </nav>
         <AccountMenu
