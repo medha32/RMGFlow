@@ -145,7 +145,7 @@ const PAGE_META: Record<PageKey, { title: string; subtitle: string }> = {
   orders: { title: "Purchase orders", subtitle: "Monitor buyer orders and their current production lifecycle status." },
   shipments: { title: "Shipments", subtitle: "Monitor freight bookings, customs progress and delivery milestones." },
   documents: { title: "Export documents", subtitle: "Review document checklist completion across shipment records." },
-  "supervisor-performance": { title: "Supervisor performance", subtitle: "Review synthetic supervisor task completion, on-time delivery and ML model evaluation." },
+  "supervisor-performance": { title: "Supervisor performance", subtitle: "Review task completion, on-time delivery and ML model evaluation." },
 };
 
 const EMPTY_BUYER_FORM: BuyerForm = { name: "", country: "", contact_name: "", email: "" };
