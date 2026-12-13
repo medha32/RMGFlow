@@ -30,59 +30,13 @@
   letter-spacing: 0;
   line-height: 1.45;
 }
-.pm-supervisor-select-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border: 1px solid #dce9e4;
-  border-radius: 8px;
-  background: rgba(255,255,255,.58);
-  color: #718477;
-  font-size: 10px;
-}
-.pm-supervisor-select-actions .pm-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.pm-supervisor-analytics {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
-.pm-analytics-guidance {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  border: 1px solid #e6d7b8;
-  border-radius: 9px;
-  background: #fff9ed;
-  color: #806024;
-  font-size: 10px;
-  line-height: 1.55;
-}
-.pm-analytics-guidance svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-}
-.pm-supervisor-analytics .sa-page {
-  min-width: 0;
-}
-@media (max-width: 760px) {
-  .pm-supervisor-select-actions {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .pm-plan-form .pm-field-wide {
-    grid-column: auto;
-  }
-}
+
+
+
+
+
+
+
 :root[data-theme="dark"] .pm-plan-form {
   background: #152338 !important;
   border-color: #344961 !important;
@@ -91,77 +45,5 @@
 :root[data-theme="dark"] .pm-plan-form .pm-field-hint {
   color: #aebed1 !important;
 }
-:root[data-theme="dark"] .pm-supervisor-select-actions {
-  background: #1b2b41;
-  border-color: #344961;
-  color: #b7c6d8;
-}
-:root[data-theme="dark"] .pm-analytics-guidance {
-  border-color: #66522f;
-  background: #282b2c;
-  color: #e4c98f;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-toolbar h2,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-panel h3,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-metric-card strong,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-insight-row strong,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-feature-list h4,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-model-heading h3 {
-  color: #f3f6fb !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-toolbar p,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-metric-card span,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-metric-card small,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-panel p,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-insight-row span,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-insight-row small,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-feature-row span,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-feature-row small,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-table td,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-table td small,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-table-footnote {
-  color: #adbed2 !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-metric-card,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-panel,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-model-panel,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-insight-row > div,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-empty,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-loading {
-  background: #152338 !important;
-  border-color: #344961 !important;
-  color: #d9e3ef !important;
-  box-shadow: none !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-table th {
-  background: #1b2b41 !important;
-  color: #bdcadd !important;
-  border-color: #344961 !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-table td {
-  border-color: #2b3e56 !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-filters select,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-search,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-search input,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-refresh {
-  background: #1b2b41 !important;
-  border-color: #344961 !important;
-  color: #edf3fa !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-error {
-  background: #352526 !important;
-  border-color: #754747 !important;
-  color: #ffd4d0 !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-model-empty,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-model-metrics > div {
-  background: #1b2b41 !important;
-  border-color: #344961 !important;
-  color: #bdcadd !important;
-}
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-candidate-table th,
-:root[data-theme="dark"] .pm-supervisor-analytics .sa-candidate-table td {
-  border-color: #344961 !important;
-  color: #bdcadd !important;
-}
+
+
