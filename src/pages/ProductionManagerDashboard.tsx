@@ -236,6 +236,10 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   };
 
   const openPlan = (order?: Order) => {
+    // The plan form is rendered inside the Line allocation tab.
+    // Switch tabs before opening it so buttons on Order planning also work.
+    setTab("line-planning");
+
     const defaultLineId = lines[0]?.id ?? "";
     const existingSupervisor = assignments.find((assignment) => assignment.line_id === defaultLineId)?.supervisor_id ?? "";
     setPlanForm({
