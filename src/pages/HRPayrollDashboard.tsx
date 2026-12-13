@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity,
   BadgeDollarSign,
+  BarChart3,
   Banknote,
   CalendarDays,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import AccountMenu from "../components/AccountMenu";
 import { supabase } from "../lib/supabase";
+import SupervisorAnalytics from "./SupervisorAnalytics";
 import "./HRPayrollDashboard.css";
 
 type HRPayrollDashboardProps = {
@@ -88,7 +90,7 @@ type PayrollSummaryRow = {
   avg_efficiency_pct: number | string;
 };
 
-type TabKey = "overview" | "employees" | "attendance" | "payroll" | "reviews";
+type TabKey = "overview" | "employees" | "attendance" | "payroll" | "reviews" | "supervisor-analysis";
 
 const TABS: Array<{ id: TabKey; label: string; icon: typeof Users}> = [
   { id: "overview", label: "Overview", icon: Activity },
@@ -96,6 +98,7 @@ const TABS: Array<{ id: TabKey; label: string; icon: typeof Users}> = [
   { id: "attendance", label: "Attendance", icon: CalendarDays},
   { id: "payroll", label: "Payroll preview", icon: Wallet},
   { id: "reviews", label: "Pay reviews", icon: TrendingUp},
+  { id: "supervisor-analysis", label: "Supervisor analysis", icon: BarChart3},
 ];
 
 const numberValue = (value: number | string | null | undefined) => {
@@ -364,7 +367,11 @@ export default function HRPayrollDashboard({ userEmail, userName, userId, onLogo
           <div>
             <span className="hr-eyebrow">PEOPLE OPERATIONS</span>
             <h1>{activeTab === "overview" ? "HR & Payroll overview" : activeTabLabel}</h1>
-            <p>Review workforce records, attendance trends and synthetic remuneration history.</p>
+            <p>
+              {activeTab === "supervisor-analysis"
+                ? "Compare supervisor delivery, team performance, worker quality and synthetic remuneration trends."
+                : "Review workforce records, attendance trends and synthetic remuneration history."}
+            </p>
           </div>
           <button className="hr-refresh" type="button" onClick={() => void loadData(true)} disabled={refreshing}>
             <RefreshCw size={15} className={refreshing ? "hr-spin" : ""} /> {refreshing ? "Refreshing" : "Refresh data"}
@@ -459,6 +466,12 @@ export default function HRPayrollDashboard({ userEmail, userName, userId, onLogo
                   {remuneration.map((row) => <tr key={row.remuneration_record_id}><td><strong>{row.worker_id}</strong><small>{row.worker_email}</small></td><td>{row.review_period}</td><td>{numberValue(row.performance_score_0_to_100).toFixed(1)}</td><td>{numberValue(row.attendance_score_0_to_100).toFixed(1)}</td><td>{numberValue(row.quality_score_0_to_100).toFixed(1)}</td><td>{numberValue(row.increment_pct).toFixed(2)}% <small>({formatBDT(numberValue(row.increment_amount_bdt))})</small></td><td className="hr-strong">{formatBDT(numberValue(row.revised_monthly_salary_bdt))}</td><td><span className={badgeClass(row.decision)}>{row.decision.replaceAll("_", " ")}</span></td></tr>)}
                   {remuneration.length === 0 && <tr><td colSpan={8} className="hr-empty-cell">No remuneration history found.</td></tr>}
                 </tbody></table></div>
+              </section>
+            )}
+
+            {activeTab === "supervisor-analysis" && (
+              <section className="hr-supervisor-analysis" aria-label="Supervisor analysis">
+                <SupervisorAnalytics />
               </section>
             )}
           </>
