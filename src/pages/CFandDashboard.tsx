@@ -190,7 +190,7 @@ function CFandDashboard({ userId, userEmail, userName, onLogout }: CFandDashboar
   const [search, setSearch] = useState("");
   const [selectedShipment, setSelectedShipment] = useState<ShipmentView | null>(null);
   const [form, setForm] = useState<ClearanceForm>(emptyForm);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [setLastUpdated] = useState<Date | null>(null);
 
   const loadData = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
@@ -237,7 +237,7 @@ function CFandDashboard({ userId, userEmail, userName, onLogout }: CFandDashboar
       setDocuments((documentResult.data ?? []) as ShipmentDocument[]);
       setCases((caseResult.data ?? []) as ClearanceCase[]);
       setEvents((eventResult.data ?? []) as ClearanceEvent[]);
-      setLastUpdated(new Date());
+      
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Unable to load the C&F workspace.");
     } finally {
@@ -568,7 +568,7 @@ function CFandDashboard({ userId, userEmail, userName, onLogout }: CFandDashboar
             {activeTab === "activity" && renderActivity()}
           </>
         )}
-        <footer className="cf-footer"><span>RMGFLOW · CUSTOMS &amp; FORWARDING</span><span>Signed in as {userName || userEmail}</span>{lastUpdated && <span>Updated {dateTimeLabel(lastUpdated.toISOString())}</span>}</footer>
+        <footer className="cf-footer"><span>RMGFLOW · CUSTOMS &amp; FORWARDING</span><span>Signed in as {userName || userEmail}</span></footer>
       </main>
 
       {selectedShipment && (
