@@ -190,7 +190,7 @@ function CFandDashboard({ userId, userEmail, userName, onLogout }: CFandDashboar
   const [search, setSearch] = useState("");
   const [selectedShipment, setSelectedShipment] = useState<ShipmentView | null>(null);
   const [form, setForm] = useState<ClearanceForm>(emptyForm);
-  const [setLastUpdated] = useState<Date | null>(null);
+
 
   const loadData = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
