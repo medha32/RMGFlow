@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
-  Activity, AlertCircle, ArrowRight, CalendarDays, CheckCircle2, ClipboardList,
+  Activity, AlertCircle, ArrowRight, BarChart3, CalendarDays, CheckCircle2, ClipboardList,
   Clock3, Factory, Gauge, Layers3, Package, Plus, RefreshCw, Search,
   ShieldCheck, Target, Users, X,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import AccountMenu from "../components/AccountMenu";
+import SupervisorAnalytics from "./SupervisorAnalytics";
 import "./ProductionManagerDashboard.css";
 
 type Props = { userId: string; userEmail: string; userName?: string; onLogout: () => void };
-type TabKey = "overview" | "orders" | "line-planning" | "monitoring" | "risks";
+type TabKey = "overview" | "orders" | "line-planning" | "supervisor-analytics" | "monitoring" | "risks";
 type Buyer = { id: string; name: string };
 type Order = { id: string; po_number: string; buyer_id: string; quantity: number | string; ex_factory_date: string; status: string; created_at?: string };
 type StyleRow = { id: string; po_id: string; style_no: string; smv: number | string; quantity: number | string };
@@ -22,13 +23,20 @@ type Inspection = { id: string; line_id: string; po_id: string; garments_inspect
 type Defect = { id: string; inspection_id: string; quantity: number | string; defect_type: string };
 type SupervisorAssignment = { supervisor_id: string; line_id: string };
 type SupervisorProfile = { id: string; full_name: string | null; email: string | null };
+type SupervisorPerformance = {
+  supervisor_id: string;
+  on_time_rate: number | null;
+  avg_target_achievement_rate: number | null;
+  performance_band_demo_only: string | null;
+};
 type Plan = { id: string; po_id: string; line_id: string; planned_quantity: number | string; planned_start_date: string; planned_end_date: string; priority: string; plan_status: string; notes: string | null; created_at: string; updated_at: string };
-type PlanForm = { po_id: string; line_id: string; planned_quantity: string; planned_start_date: string; planned_end_date: string; priority: string; notes: string };
+type PlanForm = { po_id: string; line_id: string; supervisor_id: string; planned_quantity: string; planned_start_date: string; planned_end_date: string; priority: string; notes: string };
 
 const TABS: Array<{ id: TabKey; label: string; icon: typeof Activity}> = [
   { id: "overview", label: "Overview", icon: Activity},
   { id: "orders", label: "Order planning", icon: ClipboardList},
   { id: "line-planning", label: "Line allocation", icon: Factory},
+  { id: "supervisor-analytics", label: "Supervisor analytics", icon: BarChart3},
   { id: "monitoring", label: "Production monitoring", icon: Gauge},
   { id: "risks", label: "Risks & downtime", icon: AlertCircle},
 ];
@@ -78,6 +86,7 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   const [defects, setDefects] = useState<Defect[]>([]);
   const [assignments, setAssignments] = useState<SupervisorAssignment[]>([]);
   const [supervisors, setSupervisors] = useState<SupervisorProfile[]>([]);
+  const [supervisorPerformance, setSupervisorPerformance] = useState<SupervisorPerformance[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -89,7 +98,7 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [savingPlan, setSavingPlan] = useState(false);
   const [showPlanForm, setShowPlanForm] = useState(false);
-  const [planForm, setPlanForm] = useState<PlanForm>({ po_id: "", line_id: "", planned_quantity: "", planned_start_date: dhakaToday(), planned_end_date: "", priority: "normal", notes: "" });
+  const [planForm, setPlanForm] = useState<PlanForm>({ po_id: "", line_id: "", supervisor_id: "", planned_quantity: "", planned_start_date: dhakaToday(), planned_end_date: "", priority: "normal", notes: "" });
 
   const today = dhakaToday();
   const buyerMap = useMemo(() => new Map(buyers.map((b) => [b.id, b.name])), [buyers]);
@@ -101,6 +110,18 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   const orderMap = useMemo(() => new Map(orders.map((o) => [o.id, o])), [orders]);
   const lineMap = useMemo(() => new Map(lines.map((l) => [l.id, l])), [lines]);
   const supervisorMap = useMemo(() => new Map(supervisors.map((s) => [s.id, s.full_name || s.email || "Supervisor"])), [supervisors]);
+  const supervisorPerformanceMap = useMemo(
+    () => new Map(supervisorPerformance.map((row) => [row.supervisor_id, row])),
+    [supervisorPerformance],
+  );
+  const rankedSupervisors = useMemo(() => [...supervisors].sort((a, b) => {
+    const aRate = supervisorPerformanceMap.get(a.id)?.on_time_rate;
+    const bRate = supervisorPerformanceMap.get(b.id)?.on_time_rate;
+    if (aRate == null && bRate == null) return (a.full_name || a.email || "").localeCompare(b.full_name || b.email || "");
+    if (aRate == null) return 1;
+    if (bRate == null) return -1;
+    return Number(bRate) - Number(aRate);
+  }), [supervisors, supervisorPerformanceMap]);
   const operationMap = useMemo(() => new Map(operations.map((op) => [op.id, op])), [operations]);
 
   const loadData = useCallback(async (quiet = false) => {
@@ -120,8 +141,10 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
         supabase.from("defects").select("id, inspection_id, quantity, defect_type").limit(5000),
         supabase.from("supervisor_line_assignments").select("supervisor_id, line_id"),
         supabase.from("production_line_plans").select("id, po_id, line_id, planned_quantity, planned_start_date, planned_end_date, priority, plan_status, notes, created_at, updated_at").order("planned_start_date", { ascending: true }).limit(1500),
+        supabase.rpc("rmgflow_list_assignable_supervisors"),
+        supabase.from("demo_supervisor_summary").select("supervisor_id, on_time_rate, avg_target_achievement_rate, performance_band_demo_only").order("on_time_rate", { ascending: false }),
       ]);
-      const [buyerR, orderR, styleR, operationR, lineR, workerR, hourlyR, downtimeR, inspectionR, defectR, assignmentR, planR] = results;
+      const [buyerR, orderR, styleR, operationR, lineR, workerR, hourlyR, downtimeR, inspectionR, defectR, assignmentR, planR, supervisorProfileR, supervisorPerformanceR] = results;
       const optionalErrors = [
         buyerR.error && `Buyers: ${buyerR.error.message}`, orderR.error && `Purchase orders: ${orderR.error.message}`,
         styleR.error && `Styles: ${styleR.error.message}`, operationR.error && `Operations: ${operationR.error.message}`,
@@ -129,6 +152,8 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
         hourlyR.error && `Hourly output: ${hourlyR.error.message}`, downtimeR.error && `Downtime: ${downtimeR.error.message}`,
         inspectionR.error && `QC inspections: ${inspectionR.error.message}`, defectR.error && `Defects: ${defectR.error.message}`,
         assignmentR.error && `Supervisor assignments: ${assignmentR.error.message}`, planR.error && `Production plans: ${planR.error.message}`,
+        supervisorProfileR.error && `Supervisor directory: ${supervisorProfileR.error.message}`,
+        supervisorPerformanceR.error && `Supervisor performance data: ${supervisorPerformanceR.error.message}`,
       ].filter(Boolean) as string[];
       setBuyers((buyerR.data ?? []) as Buyer[]); setOrders((orderR.data ?? []) as Order[]);
       setStyles((styleR.data ?? []) as StyleRow[]); setOperations((operationR.data ?? []) as Operation[]);
@@ -136,14 +161,10 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
       setHourly((hourlyR.data ?? []) as HourlyRow[]); setDowntime((downtimeR.data ?? []) as Downtime[]);
       setInspections((inspectionR.data ?? []) as Inspection[]); setDefects((defectR.data ?? []) as Defect[]);
       setAssignments((assignmentR.data ?? []) as SupervisorAssignment[]); setPlans((planR.data ?? []) as Plan[]);
+      setSupervisors((supervisorProfileR.data ?? []) as SupervisorProfile[]);
+      setSupervisorPerformance((supervisorPerformanceR.data ?? []) as SupervisorPerformance[]);
       if (planR.error) optionalErrors.push("Run supabase/production_manager_setup.sql to enable production line planning.");
       setErrors(optionalErrors);
-      const supervisorIds = [...new Set((assignmentR.data ?? []).map((row: SupervisorAssignment) => row.supervisor_id))];
-      if (supervisorIds.length) {
-        const profileR = await supabase.from("profiles").select("id, full_name, email").in("id", supervisorIds);
-        if (profileR.error) setErrors((current) => [...current, `Supervisor names: ${profileR.error.message}`]);
-        setSupervisors((profileR.data ?? []) as SupervisorProfile[]);
-      } else setSupervisors([]);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load the Production Manager workspace.");
     } finally {
@@ -162,6 +183,7 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
       .on("postgres_changes", { event: "*", schema: "public", table: "hourly_output" }, () => void loadData(true))
       .on("postgres_changes", { event: "*", schema: "public", table: "downtime_logs" }, () => void loadData(true))
       .on("postgres_changes", { event: "*", schema: "public", table: "production_line_plans" }, () => void loadData(true))
+      .on("postgres_changes", { event: "*", schema: "public", table: "supervisor_line_assignments" }, () => void loadData(true))
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [loadData]);
@@ -200,8 +222,10 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
     const available = rows.reduce((sum, row) => sum + number(row.operators) * number(row.working_minutes), 0);
     const assignedWorkers = workers.filter((worker) => worker.line_id === line.id).length;
     const activeStops = activeDowntime.filter((stop) => stop.line_id === line.id).length;
-    const supervisor = assignments.find((assignment) => assignment.line_id === line.id);
-    return { line, target, actual, achievement: target ? actual / target * 100 : 0, efficiency: available ? earned / available * 100 : 0, assignedWorkers, activeStops, supervisorName: supervisor ? supervisorMap.get(supervisor.supervisor_id) ?? "Assigned" : "Not assigned" };
+    const assignedSupervisorNames = assignments
+      .filter((assignment) => assignment.line_id === line.id)
+      .map((assignment) => supervisorMap.get(assignment.supervisor_id) ?? "Supervisor");
+    return { line, target, actual, achievement: target ? actual / target * 100 : 0, efficiency: available ? earned / available * 100 : 0, assignedWorkers, activeStops, supervisorName: assignedSupervisorNames.join(", ") || "Not assigned" };
   });
 
   const riskRows = activeOrders.map((order) => {
@@ -228,81 +252,70 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   };
 
   const openPlan = (order?: Order) => {
-    // The order-list action lives on a different tab. Switch to Line allocation
-    // before opening the form so the click always has a visible result.
-    setTab("line-planning");
+    const defaultLineId = lines[0]?.id ?? "";
+    const existingSupervisor = assignments.find((assignment) => assignment.line_id === defaultLineId)?.supervisor_id ?? "";
     setPlanForm({
       po_id: order?.id ?? "",
-      line_id: lines[0]?.id ?? "",
+      line_id: defaultLineId,
+      supervisor_id: existingSupervisor,
       planned_quantity: order ? String(order.quantity) : "",
       planned_start_date: today,
       planned_end_date: order?.ex_factory_date ?? "",
       priority: "normal",
       notes: "",
     });
-    setShowPlanForm(true);
-    setMessage("");
-    setError(lines.length ? "" : "No active production lines are available. Activate a line before creating a production plan.");
+    setShowPlanForm(true); setError(""); setMessage("");
   };
 
   const handleSavePlan = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (savingPlan) return;
-    setError("");
-    setMessage("");
-
+    event.preventDefault(); setError(""); setMessage("");
     const order = orderMap.get(planForm.po_id);
     const quantity = Number(planForm.planned_quantity);
-    if (!order || !planForm.line_id) {
-      setError("Select a confirmed purchase order and an active production line.");
-      return;
-    }
-    if (!lines.some((line) => line.id === planForm.line_id)) {
-      setError("The selected production line is no longer active. Refresh the page and select an active line.");
-      return;
-    }
-    if (!["confirmed", "in_production"].includes(order.status)) {
-      setError("Only confirmed or in-production orders can be allocated to a line. Confirm the purchase order first.");
-      return;
-    }
-    if (!Number.isInteger(quantity) || quantity <= 0 || quantity > number(order.quantity)) {
-      setError(`Enter a whole-number quantity between 1 and ${number(order.quantity).toLocaleString()}.`);
-      return;
-    }
-    if (!planForm.planned_start_date || !planForm.planned_end_date || planForm.planned_end_date < planForm.planned_start_date) {
-      setError("Choose valid planned start and finish dates. The finish date cannot be earlier than the start date.");
-      return;
-    }
+    if (!order || !planForm.line_id) { setError("Select a confirmed purchase order and a production line."); return; }
+    if (!planForm.supervisor_id) { setError("Select an approved supervisor for this production line."); return; }
+    if (!supervisors.some((supervisor) => supervisor.id === planForm.supervisor_id)) { setError("The selected supervisor is no longer active or approved. Refresh the supervisor list and select another supervisor."); return; }
+    if (!["confirmed", "in_production"].includes(order.status)) { setError("Only confirmed or in-production orders can be allocated to a line."); return; }
+    if (!Number.isInteger(quantity) || quantity <= 0 || quantity > number(order.quantity)) { setError(`Enter a whole-number quantity between 1 and ${number(order.quantity).toLocaleString()}.`); return; }
+    if (!planForm.planned_start_date || !planForm.planned_end_date || planForm.planned_end_date < planForm.planned_start_date) { setError("Choose valid planned start and finish dates."); return; }
 
     setSavingPlan(true);
-    const payload = {
-      po_id: planForm.po_id,
-      line_id: planForm.line_id,
-      planned_quantity: quantity,
-      planned_start_date: planForm.planned_start_date,
-      planned_end_date: planForm.planned_end_date,
-      priority: planForm.priority,
-      plan_status: "planned",
-      notes: planForm.notes.trim() || null,
-      created_by: userId,
-      updated_at: new Date().toISOString(),
-    };
-
     try {
-      const { error: saveError } = await supabase
-        .from("production_line_plans")
-        .upsert(payload, { onConflict: "po_id,line_id" });
-
+      const payload = {
+        po_id: planForm.po_id,
+        line_id: planForm.line_id,
+        planned_quantity: quantity,
+        planned_start_date: planForm.planned_start_date,
+        planned_end_date: planForm.planned_end_date,
+        priority: planForm.priority,
+        plan_status: "planned",
+        notes: planForm.notes.trim() || null,
+        created_by: userId,
+        updated_at: new Date().toISOString(),
+      };
+      const { error: saveError } = await supabase.from("production_line_plans").upsert(payload, { onConflict: "po_id,line_id" });
       if (saveError) {
-        throw new Error(saveError.message);
+        setError(`Could not save the line plan: ${saveError.message}. Run the Production Manager setup SQL and confirm your account is approved.`);
+        return;
+      }
+
+      // The RPC validates the Production Manager, approved supervisor and active
+      // line, then adds the selected supervisor without removing other assignments.
+      const { error: assignmentError } = await supabase.rpc("rmgflow_assign_supervisor_to_line", {
+        p_line_id: planForm.line_id,
+        p_supervisor_id: planForm.supervisor_id,
+      });
+
+      if (assignmentError) {
+        setError(`The production plan was saved, but the supervisor could not be added to the line: ${assignmentError.message}. Check the supervisor_line_assignments permissions and constraints.`);
+        await loadData(true);
+        return;
       }
 
       setShowPlanForm(false);
-      setMessage(`Production plan saved for ${order.po_number}.`);
+      setMessage(`Production plan saved for ${order.po_number}; ${supervisorMap.get(planForm.supervisor_id) ?? "the selected supervisor"} assigned to ${lineMap.get(planForm.line_id)?.line_code ?? "the production line"}.`);
       await loadData(true);
     } catch (saveError) {
-      const detail = saveError instanceof Error ? saveError.message : "Unknown database error";
-      setError(`Could not save the line plan: ${detail}. Check that the Production Manager setup SQL has been applied and your account has permission to manage production plans.`);
+      setError(saveError instanceof Error ? saveError.message : "Unable to save the production plan and supervisor assignment.");
     } finally {
       setSavingPlan(false);
     }
@@ -349,16 +362,7 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
   const renderOrders = () => (
     <section className="pm-panel">
       <div className="pm-panel-heading"><div><h2>Purchase order planning</h2><p>Review submitted orders, check style and operation setup, and prepare confirmed orders for production.</p></div><button className="pm-refresh" type="button" onClick={() => void loadData(true)} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "pm-spin" : ""} /> Refresh</button></div>
-      <div className="pm-toolbar" role="search">
-        <label className="pm-search">
-          <Search size={16} aria-hidden="true" />
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search PO, buyer or style" aria-label="Search purchase orders, buyers or styles" />
-        </label>
-        <select aria-label="Filter purchase orders by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">All statuses</option>
-          {["submitted", "confirmed", "in_production", "ready_for_shipment", "delivered", "cancelled"].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
-        </select>
-      </div>
+      <div className="pm-toolbar"><div className="pm-search"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search PO, buyer or style" /></div><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="all">All statuses</option>{["submitted", "confirmed", "in_production", "ready_for_shipment", "delivered", "cancelled"].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select></div>
       <div className="pm-table-wrap"><table className="pm-table"><thead><tr><th>PO / Buyer</th><th>Style & operations</th><th>Quantity</th><th>Ex-factory</th><th>Status</th><th>Action</th></tr></thead><tbody>
         {filteredOrders.map((order) => { const poStyles = styleByPo.get(order.id) ?? []; const opCount = operations.filter((op) => poStyles.some((style) => style.id === op.style_id)).length; return <tr key={order.id}><td><strong>{order.po_number}</strong><small>{buyerMap.get(order.buyer_id) ?? "Buyer unavailable"}</small></td><td>{poStyles.map((style) => <span className="pm-style-chip" key={style.id}>{style.style_no} · SMV {number(style.smv).toFixed(2)}</span>)}<small>{opCount} active operations</small></td><td>{number(order.quantity).toLocaleString()} pcs</td><td>{dateLabel(order.ex_factory_date)}</td><td><Status value={order.status} /></td><td>{order.status === "submitted" ? <button className="pm-small-button" type="button" disabled={confirmingId === order.id} onClick={() => void handleConfirmOrder(order)}>{confirmingId === order.id ? "Confirming…" : "Confirm PO"}</button> : ["confirmed", "in_production"].includes(order.status) ? <button className="pm-small-button" type="button" onClick={() => openPlan(order)}>Allocate line</button> : <span className="pm-muted">—</span>}</td></tr>; })}
         {!filteredOrders.length && <tr><td colSpan={6}><Empty title="No matching orders" detail="Change the status filter or search term." /></td></tr>}
@@ -372,7 +376,38 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
         {showPlanForm && <form className="pm-plan-form" onSubmit={(event) => void handleSavePlan(event)}>
           <div className="pm-form-heading"><strong>Create / update production plan</strong><button type="button" className="pm-icon-close" onClick={() => setShowPlanForm(false)} aria-label="Close"><X size={17} /></button></div>
           <label>CONFIRMED PURCHASE ORDER<select value={planForm.po_id} onChange={(e) => { const selected = orderMap.get(e.target.value); setPlanForm((current) => ({ ...current, po_id: e.target.value, planned_quantity: selected ? String(selected.quantity) : "", planned_end_date: selected?.ex_factory_date ?? current.planned_end_date })); }} required><option value="">Select purchase order</option>{orders.filter((order) => ["confirmed", "in_production"].includes(order.status)).map((order) => <option key={order.id} value={order.id}>{order.po_number} · {buyerMap.get(order.buyer_id) ?? "Buyer"} · {number(order.quantity).toLocaleString()} pcs</option>)}</select></label>
-          <div className="pm-form-grid"><label>PRODUCTION LINE<select value={planForm.line_id} onChange={(e) => setPlanForm((current) => ({ ...current, line_id: e.target.value }))} required><option value="">Select line</option>{lines.map((line) => <option key={line.id} value={line.id}>{line.line_code} · {line.name}</option>)}</select></label><label>PLANNED QUANTITY<input type="number" min="1" step="1" value={planForm.planned_quantity} onChange={(e) => setPlanForm((current) => ({ ...current, planned_quantity: e.target.value }))} required /></label><label>START DATE<input type="date" value={planForm.planned_start_date} onChange={(e) => setPlanForm((current) => ({ ...current, planned_start_date: e.target.value }))} required /></label><label>PLANNED FINISH DATE<input type="date" value={planForm.planned_end_date} onChange={(e) => setPlanForm((current) => ({ ...current, planned_end_date: e.target.value }))} required /></label><label>PRIORITY<select value={planForm.priority} onChange={(e) => setPlanForm((current) => ({ ...current, priority: e.target.value }))}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label><label>NOTES<input value={planForm.notes} onChange={(e) => setPlanForm((current) => ({ ...current, notes: e.target.value }))} placeholder="Optional production instructions" /></label></div>
+          <div className="pm-form-grid">
+            <label>PRODUCTION LINE<select value={planForm.line_id} onChange={(e) => {
+              const nextLineId = e.target.value;
+              const assigned = assignments.find((assignment) => assignment.line_id === nextLineId);
+              setPlanForm((current) => ({ ...current, line_id: nextLineId, supervisor_id: assigned?.supervisor_id ?? "" }));
+            }} required><option value="">Select line</option>{lines.map((line) => <option key={line.id} value={line.id}>{line.line_code} · {line.name}</option>)}</select></label>
+            <label>ASSIGN SUPERVISOR
+              <select value={planForm.supervisor_id} onChange={(e) => setPlanForm((current) => ({ ...current, supervisor_id: e.target.value }))} required disabled={!rankedSupervisors.length}>
+                <option value="">{rankedSupervisors.length ? "Select an approved supervisor" : "No approved supervisors found"}</option>
+                {rankedSupervisors.map((supervisor) => {
+                  const performance = supervisorPerformanceMap.get(supervisor.id);
+                  const name = supervisor.full_name || supervisor.email || supervisor.id;
+                  const rate = performance?.on_time_rate;
+                  const band = performance?.performance_band_demo_only;
+                  const performanceLabel = rate == null
+                    ? "No analytics data"
+                    : `${(Number(rate) * 100).toFixed(1)}% historical on-time${band ? ` · ${band}` : ""}`;
+                  return <option key={supervisor.id} value={supervisor.id}>{name} · {performanceLabel}</option>;
+                })}
+              </select>
+              <small className="pm-field-hint">Supervisors are ranked using observed task completion data when available.</small>
+            </label>
+            <label>PLANNED QUANTITY<input type="number" min="1" step="1" value={planForm.planned_quantity} onChange={(e) => setPlanForm((current) => ({ ...current, planned_quantity: e.target.value }))} required /></label>
+            <label>START DATE<input type="date" value={planForm.planned_start_date} onChange={(e) => setPlanForm((current) => ({ ...current, planned_start_date: e.target.value }))} required /></label>
+            <label>PLANNED FINISH DATE<input type="date" value={planForm.planned_end_date} onChange={(e) => setPlanForm((current) => ({ ...current, planned_end_date: e.target.value }))} required /></label>
+            <label>PRIORITY<select value={planForm.priority} onChange={(e) => setPlanForm((current) => ({ ...current, priority: e.target.value }))}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+            <label className="pm-field-wide">NOTES<input value={planForm.notes} onChange={(e) => setPlanForm((current) => ({ ...current, notes: e.target.value }))} placeholder="Optional production instructions" /></label>
+          </div>
+          <div className="pm-supervisor-select-actions">
+            <span>Need to compare performance first?</span>
+            <button className="pm-link" type="button" onClick={() => setTab("supervisor-analytics")}>Open Supervisor Analytics <ArrowRight size={14} /></button>
+          </div>
           <div className="pm-form-actions"><button type="button" className="pm-secondary" onClick={() => setShowPlanForm(false)}>Cancel</button><button className="pm-primary" type="submit" disabled={savingPlan}>{savingPlan ? "Saving plan…" : "Save production plan"}</button></div>
         </form>}
         <div className="pm-table-wrap"><table className="pm-table"><thead><tr><th>Purchase order</th><th>Line</th><th>Supervisor</th><th>Planned quantity</th><th>Schedule</th><th>Priority</th><th>Plan status</th><th>Update</th></tr></thead><tbody>
@@ -400,6 +435,16 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
     </>
   );
 
+  const renderSupervisorAnalytics = () => (
+    <div className="pm-supervisor-analytics">
+      <div className="pm-analytics-guidance">
+        <ShieldCheck size={17} />
+        <span>Use observed delivery, worker-quality and ML test metrics as decision support. Review current availability and line capacity before confirming an assignment; the demo analytics are based on synthetic historical data.</span>
+      </div>
+      <SupervisorAnalytics />
+    </div>
+  );
+
   const activeLabel = TABS.find((item) => item.id === tab)?.label ?? "Overview";
   const displayName = userName?.trim() || userEmail.split("@")[0] || "Production Manager";
   return (
@@ -415,7 +460,7 @@ export default function ProductionManagerDashboard({ userId, userEmail, userName
         {error && <div className="pm-notice pm-notice--error"><AlertCircle size={17}/><span>{error}</span><button type="button" onClick={() => setError("")}><X size={14}/></button></div>}
         {message && <div className="pm-notice pm-notice--success"><CheckCircle2 size={17}/><span>{message}</span><button type="button" onClick={() => setMessage("")}><X size={14}/></button></div>}
         {loading ? <div className="pm-loading"><RefreshCw size={18} className="pm-spin"/> Loading production data…</div> : (
-          <>{tab === "overview" && renderOverview()}{tab === "orders" && renderOrders()}{tab === "line-planning" && renderPlans()}{tab === "monitoring" && renderMonitoring()}{tab === "risks" && renderRisks()}</>
+          <>{tab === "overview" && renderOverview()}{tab === "orders" && renderOrders()}{tab === "line-planning" && renderPlans()}{tab === "supervisor-analytics" && renderSupervisorAnalytics()}{tab === "monitoring" && renderMonitoring()}{tab === "risks" && renderRisks()}</>
         )}
         <footer className="pm-footer"><span>RMGFLOW · PRODUCTION PLANNING & CONTROL</span><span>Signed in as {displayName}</span></footer>
       </main>
