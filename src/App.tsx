@@ -164,6 +164,37 @@ function getAuthRedirectUrl(): string {
 
   return new URL("/", redirectBase).toString();
 }
+
+const EMAIL_ADDRESS_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+
+const COMMON_EMAIL_DOMAIN_TYPOS: Record<string, string> = {
+  "gmial.com": "gmail.com",
+  "gmai.com": "gmail.com",
+  "gamil.com": "gmail.com",
+  "gmail.con": "gmail.com",
+  "gmail.coom": "gmail.com",
+  "yaho.com": "yahoo.com",
+  "yahooo.com": "yahoo.com",
+  "hotnail.com": "hotmail.com",
+  "outlok.com": "outlook.com",
+};
+
+function getEmailValidationMessage(value: string): string | null {
+  const normalized = value.trim().toLowerCase();
+
+  if (!normalized || !EMAIL_ADDRESS_PATTERN.test(normalized)) {
+    return "Enter a valid email address, for example name@example.com.";
+  }
+
+  const domain = normalized.split("@")[1];
+  const suggestedDomain = COMMON_EMAIL_DOMAIN_TYPOS[domain];
+
+  if (suggestedDomain) {
+    return `Check the email domain. Did you mean @${suggestedDomain}?`;
+  }
+
+  return null;
+}
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -292,9 +323,10 @@ function App() {
     clearMessages();
 
     const cleanEmail = email.trim().toLowerCase();
+    const emailValidationMessage = getEmailValidationMessage(cleanEmail);
 
-    if (!cleanEmail) {
-      setError("Please enter your email address.");
+    if (emailValidationMessage) {
+      setError(emailValidationMessage);
       return;
     }
 
@@ -333,23 +365,68 @@ function App() {
         setName("");
 
         if (data.session) {
+          // A session returned from signUp means Supabase email confirmation is
+          // disabled (or unverified sign-in is allowed). Never keep that
+          // registration session in the public app.
+          const { error: signOutError } = await supabase.auth.signOut({
+            scope: "local",
+          });
+          setSession(null);
+          setProfile(null);
+
+          if (signOutError) {
+            setError(
+              "The new account was created, but this browser session could not be cleared. Please sign out and ask the administrator to enable email confirmation in Supabase."
+            );
+            return;
+          }
+
+          setIsRegistering(false);
           setNotice(
-            "Registration submitted. Your account will be available after an administrator verifies and approves your requested position."
+            "Your registration was created, but this Supabase project allowed sign-in before email verification. RMGFlow has signed out this session. The administrator must enable Confirm email in Supabase Authentication settings before public registration is used."
           );
         } else {
           setIsRegistering(false);
           setNotice(
-            "Registration submitted. Please check your email if verification is required. Your requested position must be approved by an administrator before you can access RMGFlow."
+            "Registration request received. Check your inbox to verify the email address before signing in. If no email arrives, check the spelling and spam folder. Your requested role must also be approved by an administrator."
           );
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        });
+        const { data: signInData, error: signInError } =
+          await supabase.auth.signInWithPassword({
+            email: cleanEmail,
+            password,
+          });
 
         if (signInError) {
-          setError(signInError.message);
+          // Clear any stale local session so a failed attempt cannot leave a
+          // previously stored account visible as if this login succeeded.
+          await supabase.auth.signOut({ scope: "local" });
+          setSession(null);
+          setProfile(null);
+          setError(
+            "Sign-in failed. Check that the email address and password are correct and that the email has been verified."
+          );
+          return;
+        }
+
+        if (!signInData.session) {
+          await supabase.auth.signOut({ scope: "local" });
+          setSession(null);
+          setProfile(null);
+          setError(
+            "No sign-in session was created. Verify your email address and try again."
+          );
+          return;
+        }
+
+        if (!(signInData.user.email_confirmed_at ?? signInData.user.confirmed_at)) {
+          await supabase.auth.signOut({ scope: "local" });
+          setSession(null);
+          setProfile(null);
+          setError(
+            "Please verify your email address before signing in. Open the confirmation email from RMGFlow, then try again."
+          );
         }
       }
     } catch (unexpectedError) {
@@ -394,43 +471,44 @@ function App() {
   };
 
   const handleForgotPassword = async () => {
-  clearMessages();
+    clearMessages();
 
-  const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
+    const emailValidationMessage = getEmailValidationMessage(cleanEmail);
 
-  if (!cleanEmail) {
-    setError("Enter your email address first, then select Forgot password.");
-    return;
-  }
-
-  setBusy(true);
-
-  try {
-    const redirectTo = getAuthRedirectUrl();
-
-    const { error: resetError } =
-      await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo,
-      });
-
-    if (resetError) {
-      setError(`Password reset failed: ${resetError.message}`);
+    if (emailValidationMessage) {
+      setError(emailValidationMessage);
       return;
     }
 
-    setNotice(
-      "If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder."
-    );
-  } catch (unexpectedError) {
-    setError(
-      unexpectedError instanceof Error
-        ? unexpectedError.message
-        : "Unable to request a password reset. Please try again."
-    );
-  } finally {
-    setBusy(false);
-  }
-};
+    setBusy(true);
+
+    try {
+      const redirectTo = getAuthRedirectUrl();
+
+      const { error: resetError } =
+        await supabase.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo,
+        });
+
+      if (resetError) {
+        setError(`Password reset could not be requested: ${resetError.message}`);
+        return;
+      }
+
+      setNotice(
+        "We cannot confirm whether this email is registered. If it belongs to an RMGFlow account, Supabase will send a password-reset email. If no email arrives, check the spelling and spam folder."
+      );
+    } catch (unexpectedError) {
+      setError(
+        unexpectedError instanceof Error
+          ? unexpectedError.message
+          : "Unable to request a password reset. Please try again."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handlePasswordUpdate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
